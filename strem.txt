@@ -1,0 +1,8 @@
+python -m streamlit run acquisto.py
+
+
+Voici comment cette logique fonctionne :
+
+200,94 devient 200.94 (Correct)
+
+20.452,95 est d'abord nettoyé en 20452,95, puis devient 20452.95 (Correct)

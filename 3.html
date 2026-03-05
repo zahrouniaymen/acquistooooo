@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fiche Fournisseur - Gestion d'Acquisto</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Navigation Bar -->
+<header class="flex items-center justify-between border-b border-primary/10 bg-white dark:bg-slate-900 px-10 py-3 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-primary">
+<span class="material-symbols-outlined text-3xl">account_balance_wallet</span>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-[-0.015em]">Gestion d'Acquisto</h2>
+</div>
+<label class="flex flex-col min-w-40 h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full bg-primary/5 dark:bg-primary/10">
+<div class="text-primary/60 flex items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:outline-0 focus:ring-0 h-full placeholder:text-primary/40 px-4 text-base font-normal leading-normal" placeholder="Rechercher..." value=""/>
+</div>
+</label>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-8">
+<a class="text-slate-700 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors" href="#">Tableau de bord</a>
+<a class="text-primary text-sm font-semibold border-b-2 border-primary py-4 -mb-4" href="#">Fournisseurs</a>
+<a class="text-slate-700 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors" href="#">Commandes</a>
+<a class="text-slate-700 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors" href="#">Inventaire</a>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="bg-primary/20 bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-primary/20" data-alt="Avatar of the connected procurement manager" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCoAFDbjsGhnwAtkPFEldl50tC83VTYMN_kugpXip212yWFgAfGyCN37oTIkgG__1qAo4Oe93UJAut3sqBsHN39K4DSj_GBC_6KTK4m004i4g-yK4VwO6NiXvzZNkT1nlDIiyp0TPdXXR50bVSi9QngpLTsZjuig45dMEzOC1HjCTwfrOcfGwm8HiZ8qCHCLiaXrwo5maDU3ZNKv8mzzUD94OEaD0QPGDfozh2rMN1OX2-nUmYT7rF2N7ABu6xJP-whOi8IfMuBckE");'></div>
+</div>
+</header>
+<main class="flex-1 px-4 sm:px-10 lg:px-20 py-8 max-w-[1440px] mx-auto w-full">
+<!-- Breadcrumbs -->
+<div class="flex items-center gap-2 mb-6">
+<a class="text-primary/60 hover:text-primary text-sm font-medium transition-colors" href="#">Fournisseurs</a>
+<span class="material-symbols-outlined text-sm text-primary/40">chevron_right</span>
+<span class="text-slate-900 dark:text-slate-100 text-sm font-medium">Fiche Global Tech Solutions</span>
+</div>
+<!-- Profile Header -->
+<div class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-primary/10 mb-8">
+<div class="flex flex-col @[520px]:flex-row justify-between items-start @[520px]:items-center gap-6">
+<div class="flex gap-6 items-center">
+<div class="bg-primary/10 rounded-xl min-h-24 w-24 flex items-center justify-center border border-primary/20">
+<span class="material-symbols-outlined text-4xl text-primary">factory</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-3">
+<h1 class="text-slate-900 dark:text-slate-100 text-2xl font-bold leading-tight tracking-tight">Global Tech Solutions</h1>
+<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800">ACTIF</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-base mt-1">Équipements réseaux &amp; Hardware • ID: FR-4492-2024</p>
+<div class="flex items-center gap-4 mt-2">
+<span class="flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined text-sm">location_on</span> Paris, France
+                                    </span>
+<span class="flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined text-sm">mail</span> contact@globaltech.com
+                                    </span>
+</div>
+</div>
+</div>
+<div class="flex w-full @[480px]:w-auto gap-3">
+<button class="flex-1 @[480px]:flex-none min-w-[120px] rounded-lg h-10 px-4 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-bold transition-colors border border-primary/20">
+                                Modifier Profil
+                            </button>
+<button class="flex-1 @[480px]:flex-none min-w-[140px] rounded-lg h-10 px-4 bg-primary text-white hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 transition-all">
+                                Nouvelle Commande
+                            </button>
+</div>
+</div>
+</div>
+<!-- KPIs Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+<div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-slate-900 border border-primary/10">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Dépenses Totales (YTD)</p>
+<span class="material-symbols-outlined text-primary/40">payments</span>
+</div>
+<p class="text-slate-900 dark:text-slate-100 text-2xl font-bold">482 600 €</p>
+<div class="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm font-semibold">
+<span class="material-symbols-outlined text-xs">trending_up</span>
+<span>+12.4%</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-slate-900 border border-primary/10">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Taux de Retard</p>
+<span class="material-symbols-outlined text-primary/40">timer</span>
+</div>
+<p class="text-slate-900 dark:text-slate-100 text-2xl font-bold">4.2%</p>
+<div class="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm font-semibold">
+<span class="material-symbols-outlined text-xs">trending_down</span>
+<span>-1.5%</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-slate-900 border border-primary/10">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Livraisons à Temps</p>
+<span class="material-symbols-outlined text-primary/40">local_shipping</span>
+</div>
+<p class="text-slate-900 dark:text-slate-100 text-2xl font-bold">95.8%</p>
+<div class="flex items-center gap-1 text-slate-400 text-sm font-semibold">
+<span class="material-symbols-outlined text-xs">remove</span>
+<span>Stable</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-slate-900 border border-primary/10">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Score Qualité</p>
+<span class="material-symbols-outlined text-primary/40">verified</span>
+</div>
+<div class="flex items-baseline gap-1">
+<p class="text-slate-900 dark:text-slate-100 text-2xl font-bold">4.9</p>
+<p class="text-slate-400 text-sm">/ 5</p>
+</div>
+<div class="flex gap-1">
+<span class="material-symbols-outlined text-xs text-yellow-400 fill-current">star</span>
+<span class="material-symbols-outlined text-xs text-yellow-400 fill-current">star</span>
+<span class="material-symbols-outlined text-xs text-yellow-400 fill-current">star</span>
+<span class="material-symbols-outlined text-xs text-yellow-400 fill-current">star</span>
+<span class="material-symbols-outlined text-xs text-yellow-400 fill-current">star</span>
+</div>
+</div>
+</div>
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Left Column: Order History -->
+<div class="lg:col-span-2 flex flex-col gap-6">
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 shadow-sm">
+<div class="p-6 border-b border-primary/10 flex justify-between items-center">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold">Historique des Commandes</h3>
+<button class="text-primary text-sm font-semibold hover:underline">Voir tout</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-slate-400 text-xs font-semibold uppercase tracking-wider bg-primary/5">
+<th class="px-6 py-3">Réf Commande</th>
+<th class="px-6 py-3">Date</th>
+<th class="px-6 py-3">Statut</th>
+<th class="px-6 py-3">Délai</th>
+<th class="px-6 py-3 text-right">Montant</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/5">
+<tr class="hover:bg-primary/5 transition-colors group">
+<td class="px-6 py-4 font-medium text-primary">PO-88219</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">12 Oct 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 text-xs font-bold text-green-600 dark:text-green-400">
+<span class="w-2 h-2 rounded-full bg-green-500"></span> Livrée
+                                                </span>
+</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">3j (On-time)</td>
+<td class="px-6 py-4 text-sm font-bold text-right">12 450,00 €</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors group">
+<td class="px-6 py-4 font-medium text-primary">PO-88155</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">28 Sept 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 text-xs font-bold text-green-600 dark:text-green-400">
+<span class="w-2 h-2 rounded-full bg-green-500"></span> Livrée
+                                                </span>
+</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">4j (On-time)</td>
+<td class="px-6 py-4 text-sm font-bold text-right">8 900,00 €</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors group">
+<td class="px-6 py-4 font-medium text-primary">PO-87902</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">15 Sept 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 text-xs font-bold text-orange-500">
+<span class="w-2 h-2 rounded-full bg-orange-500"></span> Retardée
+                                                </span>
+</td>
+<td class="px-6 py-4 text-sm text-orange-500">12j (+5j)</td>
+<td class="px-6 py-4 text-sm font-bold text-right">45 200,00 €</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors group">
+<td class="px-6 py-4 font-medium text-primary">PO-87812</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">02 Sept 2023</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 text-xs font-bold text-slate-400">
+<span class="w-2 h-2 rounded-full bg-slate-400"></span> Annulée
+                                                </span>
+</td>
+<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">-</td>
+<td class="px-6 py-4 text-sm font-bold text-right">2 100,00 €</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Right Column: Performance Indicators & Top Items -->
+<div class="flex flex-col gap-6">
+<!-- Supplier Health Indicator -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 shadow-sm p-6">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4">Santé Fournisseur</h3>
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm text-slate-500 dark:text-slate-400 font-medium">Fiabilité Globale</span>
+<span class="text-sm font-bold text-green-600">Excellent</span>
+</div>
+<div class="h-3 w-full bg-primary/5 rounded-full overflow-hidden flex">
+<div class="h-full bg-green-500 w-[85%]"></div>
+<div class="h-full bg-yellow-400 w-[10%]"></div>
+<div class="h-full bg-red-500 w-[5%]"></div>
+</div>
+<p class="mt-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                Ce fournisseur maintient un niveau de performance supérieur à la moyenne du secteur (82%). Recommandé pour les commandes critiques.
+                            </p>
+</div>
+<!-- Top Items Purchased -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 shadow-sm p-6">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4">Articles les plus achetés</h3>
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded bg-primary/5 flex items-center justify-center text-primary font-bold">01</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">Switch Catalyst 9300</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">Volume: 142 unités</p>
+</div>
+<div class="text-sm font-bold text-primary">€85k</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded bg-primary/5 flex items-center justify-center text-primary font-bold">02</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">Serveur PowerEdge R750</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">Volume: 12 unités</p>
+</div>
+<div class="text-sm font-bold text-primary">€122k</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded bg-primary/5 flex items-center justify-center text-primary font-bold">03</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">SFP+ Transceiver Module</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">Volume: 500 unités</p>
+</div>
+<div class="text-sm font-bold text-primary">€15k</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded bg-primary/5 flex items-center justify-center text-primary font-bold">04</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">Cable RJ45 Cat6a 2m</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">Volume: 1200 unités</p>
+</div>
+<div class="text-sm font-bold text-primary">€6k</div>
+</div>
+</div>
+<button class="w-full mt-6 py-2 border border-primary/20 rounded-lg text-sm font-semibold text-primary hover:bg-primary/5 transition-colors">
+                                Télécharger le rapport détaillé
+                            </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-auto px-10 py-6 border-t border-primary/10 bg-white dark:bg-slate-900">
+<div class="flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-slate-400 text-sm">© 2024 Gestion d'Acquisto - Solution de gestion des achats d'entreprise.</p>
+<div class="flex gap-6">
+<a class="text-slate-400 hover:text-primary text-sm transition-colors" href="#">Aide &amp; Support</a>
+<a class="text-slate-400 hover:text-primary text-sm transition-colors" href="#">Politique de confidentialité</a>
+<a class="text-slate-400 hover:text-primary text-sm transition-colors" href="#">Conditions d'utilisation</a>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</body></html>
