@@ -20,21 +20,39 @@ const RNC_FILE_PATH = path.join('C:', 'Users', 'AymZah', 'Desktop', 'PLATFORME',
 // Normalize supplier names for matching between orders and RNC
 function normalizeSupplierName(name) {
     if (!name) return '';
-    let n = String(name).trim().toUpperCase();
-    // Remove common legal suffixes
-    n = n.replace(/\b(S\.?R\.?L\.?|S\.?P\.?A\.?|S\.?A\.?S\.?|S\.?N\.?C\.?|S\.?A\.?R\.?L\.?|UNIPERSONALE|SARL)\b/gi, '');
-    // Remove DI ... & C. patterns at the end
-    n = n.replace(/\bDI\s+[A-Z\s]+&\s*C\.?$/i, '');
-    // Remove dots, dashes, extra spaces
-    n = n.replace(/[.\-']/g, '').replace(/\s+/g, ' ').trim();
-    return n;
+    // 1. Remove dots, dashes, apostrophes and convert to uppercase
+    let n = String(name).toUpperCase().replace(/[.\-']/g, '').trim();
+
+    // 2. Remove common legal suffixes (now that dots are gone, it's easier)
+    n = n.replace(/\b(SRL|SPA|SAS|SNC|SARL|UNIPERSONALE|LTD|GMBH)\b/g, ' ');
+
+    // 3. Remove "DI ... & C" or "DI ... E C" patterns (owner descriptions common in Italy)
+    // This handles variants like "DI GOLINELLI MASSIMO & C."
+    n = n.replace(/\bDI\s+.*(&|E|AND)\s*C\b.*$/g, ' ');
+
+    // 4. Final cleaning of extra spaces
+    return n.replace(/\s+/g, ' ').trim();
+}
+
+// Build a lookup Set of 'orderNum_orderLine' keys from RNC data (cached)
+let _rncCache = null;
+let _rncIndex = null;
+
+// Flush cache when needed
+function flushRNCCache() {
+    _rncCache = null;
+    _rncIndex = null;
+    console.log('[CACHE] RNC caches manually flushed');
 }
 
 // Load RNC (Non-conforming lines) — enriched with order number + line for exact matching
 function loadRNCData() {
+    if (_rncCache) return _rncCache;
+
     try {
         if (!require('fs').existsSync(RNC_FILE_PATH)) {
             console.log("RNC File not found at:", RNC_FILE_PATH);
+            _rncCache = [];
             return [];
         }
 
@@ -43,18 +61,16 @@ function loadRNCData() {
         const sheet = workbook.Sheets[sheetName];
         let data = xlsx.utils.sheet_to_json(sheet, { defval: null, raw: true });
 
-        console.log(`Loaded ${data.length} RNC rows from ${RNC_FILE_PATH}`);
+        console.log(`[RNC] Loaded ${data.length} raw rows from CSV`);
 
-        if (data.length > 0 && Object.keys(data[0]).length === 1) {
-            console.log("RNC appears to be single-column. Delimiter issue?");
-        }
-
-        return data.map(row => {
+        const processed = data.map(row => {
             const keys = Object.keys(row);
-            const dateKey = keys.find(k => k.toLowerCase().includes('data rnc'));
-            const supplierKey = keys.find(k => k.toLowerCase().includes('fornitore'));
-            const ordNumKey = keys.find(k => k.toLowerCase().includes('numero ordine'));
-            const ordLineKey = keys.find(k => k.toLowerCase().includes('numero riga'));
+            const findKey = (terms) => keys.find(k => terms.some(t => k.toLowerCase().trim().includes(t.toLowerCase())));
+
+            const dateKey = findKey(['data rnc', 'date rnc']);
+            const supplierKey = findKey(['fornitore', 'forn', 'supplier']);
+            const ordNumKey = findKey(['numero ordine', 'ord num', 'ordine']);
+            const ordLineKey = findKey(['numero riga', 'riga', 'line']);
 
             let rawDate = dateKey ? row[dateKey] : null;
             let supplier = supplierKey ? String(row[supplierKey]).trim() : 'Inconnu';
@@ -66,7 +82,6 @@ function loadRNCData() {
             // Handle single-column CSV (all in one comma-separated field)
             if (!dateKey && keys.length === 1) {
                 const parts = String(row[keys[0]]).split(',');
-                // Nr RNC, Data RNC, Operatore, Fornitore, ..., Tipo Ordine, Numero Ordine, Numero riga, ...
                 if (parts.length >= 14) {
                     rawDate = parts[1];
                     supplier = parts[3].trim();
@@ -77,15 +92,30 @@ function loadRNCData() {
 
             let parsedDate = null;
             if (rawDate) {
-                parsedDate = moment(rawDate, ['DD/MM/YYYY HH.mm.ss', 'DD/MM/YYYY', 'YYYY-MM-DD'], true).isValid()
-                    ? moment(rawDate, ['DD/MM/YYYY HH.mm.ss', 'DD/MM/YYYY', 'YYYY-MM-DD']).toDate()
-                    : null;
+                if (rawDate instanceof Date) {
+                    parsedDate = rawDate;
+                } else if (typeof rawDate === 'number') {
+                    parsedDate = moment(new Date((rawDate - (25567 + 1)) * 86400 * 1000)).toDate();
+                } else {
+                    const formats = ['DD/MM/YYYY HH.mm.ss', 'DD/MM/YYYY HH.mm', 'DD/MM/YYYY HH:mm:ss', 'DD/MM/YYYY HH:mm', 'DD/MM/YYYY', 'YYYY-MM-DD', 'DD-MM-YYYY'];
+                    const m = moment(String(rawDate).trim(), formats, true);
+                    if (m.isValid()) {
+                        parsedDate = m.toDate();
+                    } else {
+                        const fallback = moment(String(rawDate).trim());
+                        if (fallback.isValid()) parsedDate = fallback.toDate();
+                    }
+                }
             }
 
-            const qteOrdKey = keys.find(k => k.toLowerCase().includes('quantit') && k.toLowerCase().includes('ordinata'));
-            const qteScartKey = keys.find(k => k.toLowerCase().includes('quantit') && k.toLowerCase().includes('scartata'));
+            const qteOrdKey = keys.find(k => k.toLowerCase().includes('quantit') && (k.toLowerCase().includes('ordinata') || k.toLowerCase().includes('ord')));
+            const qteScartKey = keys.find(k => k.toLowerCase().includes('quantit') && (k.toLowerCase().includes('scartata') || k.toLowerCase().includes('scart')));
+
+            const rncIdKey = findKey(['nr rnc', 'rnc', 'n rnc']);
+            const operatorKey = findKey(['operatore', 'operator']);
 
             return {
+                id: rncIdKey ? row[rncIdKey] : '—',
                 supplier,
                 supplierNorm: normalizeSupplierName(supplier),
                 date: parsedDate,
@@ -94,27 +124,60 @@ function loadRNCData() {
                 orderLine: rncOrderLine,
                 articleDesc: articleDesc,
                 qteOrd: qteOrdKey ? row[qteOrdKey] : 0,
-                qteScart: qteScartKey ? row[qteScartKey] : 0
+                qteScart: qteScartKey ? row[qteScartKey] : 0,
+                operator: operatorKey ? row[operatorKey] : '—'
             };
-        }).filter(r => r.date && moment(r.date).year() === 2026);
+        }).filter(r => {
+            if (!r.date || isNaN(r.date.getTime())) return false;
+            return moment(r.date).year() === 2026;
+        });
+
+        console.log(`[RNC] Cache updated: ${processed.length} filtered 2026 rows`);
+        _rncCache = processed;
+        return processed;
     } catch (error) {
-        console.error('Error loading RNC data:', error);
+        console.error('[RNC] Error loading RNC data:', error);
         return [];
     }
 }
 
-// Build a lookup Set of 'orderNum_orderLine' keys from RNC data (cached)
-let _rncIndex = null;
-function getRNCIndex() {
-    if (_rncIndex) return _rncIndex;
+// Stores RNC data in a way that allows fuzzy matching
+let _rncStore = null;
+
+function getRNCStore() {
+    if (_rncStore) return _rncStore;
     const rnc = loadRNCData();
-    _rncIndex = new Set(
-        rnc
-            .filter(r => r.orderNum && r.orderLine)
-            .map(r => `${r.orderNum}_${r.orderLine}`)
-    );
-    console.log(`RNC index built: ${_rncIndex.size} NC lines indexed`);
-    return _rncIndex;
+
+    _rncStore = {
+        exact: new Set(rnc.filter(r => r.orderNum && r.orderLine).map(r => `${r.orderNum}_${r.orderLine}`)),
+        byOrder: _(rnc).groupBy('orderNum').value()
+    };
+
+    console.log(`[RNC] Store built: ${_rncStore.exact.size} exact keys, ${Object.keys(_rncStore.byOrder).length} orders`);
+    return _rncStore;
+}
+
+function getRNCIndex() {
+    // Legacy support for other parts of the code
+    return getRNCStore().exact;
+}
+
+// Robust matching for Non-Conformity
+function isNCOnLine(order, store) {
+    const key = `${order.orderNum}_${order.orderLine}`;
+    if (store.exact.has(key)) return true;
+
+    // Fallback: search by Order Number + Article match
+    const orderNCs = store.byOrder[order.orderNum];
+    if (orderNCs && orderNCs.length > 0) {
+        const orderArt = String(order.articleId || order.article || '').trim().toUpperCase();
+        return orderNCs.some(nc => {
+            const ncArt = String(nc.articleDesc || '').trim().toUpperCase();
+            // Match article codes or broad descriptions
+            return orderArt.includes(ncArt) || ncArt.includes(orderArt);
+        });
+    }
+    return false;
 }
 
 
@@ -273,15 +336,14 @@ app.get('/api/supplier/:name', (req, res) => {
 
     if (data.length === 0) return res.status(404).json({ message: 'Supplier not found' });
 
-    // Build RNC index for NC detection per line
-    const rncIndex = getRNCIndex();
+    // Build RNC store for robust NC detection
+    const rncStore = getRNCStore();
 
     // Annotate each order line with hasNC
     const annotatedOrders = data.map(order => {
-        const key = `${order.orderNum}_${order.orderLine}`;
         return {
             ...order,
-            hasNC: rncIndex.has(key)
+            hasNC: isNCOnLine(order, rncStore)
         };
     });
 
@@ -355,19 +417,26 @@ app.get('/api/performance-alerts', (req, res) => {
 });
 
 app.get('/api/latest-ncs', (req, res) => {
-    const data = loadAndPrepareData();
-    const rncIndex = getRNCIndex();
+    try {
+        const rnc = loadRNCData();
+        const latestNCs = _(rnc)
+            .orderBy(['date'], ['desc'])
+            .take(3)
+            .map(nc => ({
+                orderNum: nc.orderNum,
+                orderLine: nc.orderLine,
+                fournisseur: nc.supplier,
+                article: nc.articleDesc,
+                dateRequest: nc.date ? (nc.date instanceof Date ? nc.date.toISOString() : nc.date) : null
+            }))
+            .value();
 
-    // Find all orders that have an NC
-    const ncOrders = data.filter(d => {
-        const key = `${d.orderNum}_${d.orderLine}`;
-        return rncIndex.has(key);
-    });
-
-    // Return the 3 most recent NC lines (based on dateRequest or dateConfirm if available)
-    const latestNCs = _.orderBy(ncOrders, ['dateRequest'], ['desc']).slice(0, 3);
-
-    res.json(latestNCs);
+        console.log(`[NC] Returning ${latestNCs.length} latest NCs to frontend`);
+        res.json(latestNCs);
+    } catch (err) {
+        console.error('[NC] API error:', err);
+        res.status(500).json([]);
+    }
 });
 
 app.get('/api/search-orders', (req, res) => {
@@ -375,7 +444,7 @@ app.get('/api/search-orders', (req, res) => {
     if (!q) return res.json([]);
 
     const data = loadAndPrepareData();
-    const rncIndex = getRNCIndex();
+    const rncStore = getRNCStore();
 
     const filtered = data.filter(d =>
         String(d.orderNum).toLowerCase().includes(q) ||
@@ -384,7 +453,7 @@ app.get('/api/search-orders', (req, res) => {
         String(d.fournisseur).toLowerCase().includes(q)
     ).map(d => ({
         ...d,
-        hasNC: rncIndex.has(`${d.orderNum}_${d.orderLine}`)
+        hasNC: isNCOnLine(d, rncStore)
     }));
 
     res.json(_.orderBy(filtered, ['dateRequest'], ['desc']).slice(0, 50));
@@ -575,41 +644,61 @@ app.get('/api/supplier-performance', (req, res) => {
     res.json(performance);
 });
 
+app.get('/api/all-rnc', (req, res) => {
+    try {
+        const data = loadRNCData();
+        res.json(_.orderBy(data, ['date'], ['desc']));
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // --- AUTOMATION M06 ---
 const EXTRACTION_SCRIPT_DIR = path.join('C:', 'Users', 'AymZah', 'Desktop', 'PLATFORME', 'Gestion d\'aquisto', 'extraction M06');
 let isExtracting = false;
 
 const runM06Extraction = () => {
-    if (isExtracting) {
-        console.log('[M06] Extraction already in progress, skipping...');
-        return;
-    }
-    isExtracting = true;
-    console.log('[M06] Starting scheduled extraction...');
-
-    exec('python run_extraction.py', { cwd: EXTRACTION_SCRIPT_DIR }, (error, stdout, stderr) => {
-        isExtracting = false;
-        if (error) {
-            console.error(`[M06] Extraction error: ${error.message}`);
-            return;
+    return new Promise((resolve, reject) => {
+        if (isExtracting) {
+            console.log('[M06] Extraction already in progress, skipping...');
+            return resolve({ message: "Extraction déjà en cours" });
         }
-        if (stderr) console.log(`[M06] Extraction info: ${stderr}`);
-        console.log(`[M06] Extraction successful: ${stdout}`);
-        // Clear index to force reload on next request
-        _rncIndex = null;
+        isExtracting = true;
+        console.log('[M06] Starting extraction...');
+
+        exec('python run_extraction.py', { cwd: EXTRACTION_SCRIPT_DIR }, (error, stdout, stderr) => {
+            isExtracting = false;
+            if (error) {
+                console.error(`[M06] Extraction error: ${error.message}`);
+                return reject(error);
+            }
+            if (stderr) console.log(`[M06] Extraction info: ${stderr}`);
+            console.log(`[M06] Extraction successful: ${stdout}`);
+            // Flush caches to force reload on next request
+            flushRNCCache();
+            resolve({ message: "Extraction réussie", stdout });
+        });
     });
 };
 
 // Schedule: Twice a day (8:30 and 14:30)
-cron.schedule('30 8,14 * * *', () => {
-    runM06Extraction();
+cron.schedule('30 8,14 * * *', async () => {
+    try {
+        await runM06Extraction();
+    } catch (err) {
+        console.error('[M06] Scheduled extraction failed:', err);
+    }
 });
 
 // Manual trigger endpoint
-app.post('/api/trigger-extraction', (req, res) => {
+app.post('/api/trigger-extraction', async (req, res) => {
     if (isExtracting) return res.status(409).json({ message: "Extraction déjà en cours" });
-    runM06Extraction();
-    res.json({ message: "Extraction lancée en arrière-plan" });
+    try {
+        const result = await runM06Extraction();
+        res.json(result);
+    } catch (err) {
+        res.status(500).json({ error: "L'extraction a échoué", details: err.message });
+    }
 });
 
 app.listen(PORT, () => {

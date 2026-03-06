@@ -19,13 +19,16 @@ import {
   ChevronUp,
   AlertCircle,
   AlertTriangle,
+  ClipboardList,
   X,
   Package,
   ArrowRight,
   TrendingUp as TrendingUpIcon,
   CheckCircle2,
   Activity,
-  RefreshCw
+  RefreshCw,
+  Layout,
+  List
 } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -46,6 +49,7 @@ const translations = {
     delays: "Analyse Retards",
     items: "Analyse Article",
     supplier_performance: "Performance Fournisseurs",
+    rnc_registry: "Registre Non-Conformités",
     smart_procurement: "Smart Procurement",
     interactive_view: "Vue Interactive",
     industrial_performance: "Performance industrielle et stratégique.",
@@ -154,6 +158,30 @@ const translations = {
     days_abbr: "j",
     order_ref: "Réf",
     footer_tagline: "Conçu pour l'excellence opérationnelle.",
+    last_sync: "Dernière",
+    m06_data_extracted: "Données extraites du dossier M06",
+    score_moyen: "Score Moyen",
+    view_orders: "Voir les commandes →",
+    all_periods: "Toutes périodes",
+    score_structure: "Structure du Score",
+    quality: "Qualité",
+    punctuality_abbr: "Ponctualité",
+    total_analyzed: "Total Analysé",
+    rank: "Rang",
+    global_search_orders: "Recherche Globale d'Ordres",
+    search_placeholder_sub: "Saisir N° Ordre, Code Article ou Nom Fournisseur",
+    no_results_search: "Aucun résultat pour cette recherche",
+    no_nc_to_display: "Aucune NC à afficher",
+    nc_points: "Points de Non-Conformité",
+    latest_nc_detected: "Dernières NC détectées",
+    non_compliant: "NON CONFORME",
+    order_qty: "Q. Ord",
+    scrapped_qty: "Q. Scart",
+    volume_abbr: "Vol.",
+    view_details: "Détails",
+    details_nc: "Détails Non-Conformités",
+    status: "Statut",
+    value: "Valeur",
     lang: "FR"
   },
   it: {
@@ -164,6 +192,7 @@ const translations = {
     delays: "Analisi Ritardi",
     items: "Analisi Articolo",
     supplier_performance: "Performance Fornitori",
+    rnc_registry: "Registro Non-Conformità",
     smart_procurement: "Smart Procurement",
     interactive_view: "Vista Interattiva",
     industrial_performance: "Performance industriale e strategica.",
@@ -272,6 +301,28 @@ const translations = {
     days_abbr: "gg",
     order_ref: "Rif.",
     footer_tagline: "Progettato per l'eccellenza operativa.",
+    last_sync: "Ultima",
+    m06_data_extracted: "Dati estratti dalla cartella M06",
+    score_moyen: "Punteggio Medio",
+    view_orders: "Vedi gli ordini →",
+    all_periods: "Tutti i periodi",
+    score_structure: "Struttura del Punteggio",
+    quality: "Qualità",
+    punctuality_abbr: "Puntualità",
+    total_analyzed: "Totale Analizzato",
+    rank: "Rango",
+    global_search_orders: "Ricerca Globale Ordini",
+    search_placeholder_sub: "Inserisci N° Ordine, Codice Articolo o Nome Fornitore",
+    no_results_search: "Nessun risultato per questa ricerca",
+    no_nc_to_display: "Nessuna NC da visualizzare",
+    nc_points: "Punti di Non Conformità",
+    latest_nc_detected: "Ultime NC rilevate",
+    non_compliant: "NON CONFORME",
+    order_qty: "Q. Ord",
+    scrapped_qty: "Q. Scart",
+    volume_abbr: "Vol.",
+    view_details: "Dettagli",
+    details_nc: "Dettagli Non Conformità",
     lang: "IT"
   }
 };
@@ -288,6 +339,7 @@ const Sidebar = ({ activeTab, setActiveTab, lang, setLang }) => {
     { id: 'delays', label: t.delays, icon: Clock },
     { id: 'items', label: t.items, icon: Package },
     { id: 'performance', label: t.supplier_performance, icon: Activity },
+    { id: 'rnc_registry', label: t.rnc_registry, icon: ClipboardList },
   ];
 
   return (
@@ -1277,6 +1329,96 @@ const ConfirmationControl = ({ lang }) => {
   );
 };
 
+const RNCRegistry = ({ lang, allRNCs }) => {
+  const t = translations[lang];
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <header>
+        <h2 className="text-3xl font-black tracking-tight mb-2">
+          {lang === 'fr' ? 'Registre Complet des Non-Conformités (M06)' : 'Registro Completo delle Non-Conformità (M06)'}
+        </h2>
+        <p className="text-slate-500 text-lg font-medium italic opacity-70">
+          {lang === 'fr' ? 'Extraction directe du fichier M06_REGISTRO NON CONFORMITÀ FORNITORI' : 'Estrazione diretta dal file M06_REGISTRO NON CONFORMITÀ FORNITORI'}
+        </p>
+      </header>
+
+      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-xl overflow-hidden">
+        <div className="p-8 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex justify-between items-center">
+          <div>
+            <h4 className="text-xl font-black text-slate-800 dark:text-white tracking-tight flex items-center gap-2">
+              <ClipboardList className="text-indigo-600" size={24} />
+              {lang === 'fr' ? 'Registre Historique 2026' : 'Registro Storico 2026'}
+            </h4>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
+              {allRNCs.length} {lang === 'fr' ? 'enregistrements détectés' : 'registrazioni rilevate'}
+            </p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto overflow-y-auto max-h-[75vh]">
+          <table className="w-full text-left border-collapse">
+            <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 shadow-sm">
+              <tr>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">ID M06</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Date</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Fournisseur</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Commande</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Article</th>
+                <th className="px-6 py-4 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Scart (Qte)</th>
+                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">Opérateur</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+              {allRNCs.length > 0 ? allRNCs.map((nc, idx) => (
+                <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors group">
+                  <td className="px-6 py-4">
+                    <span className="font-mono text-[10px] font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded">
+                      {nc.id}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-xs font-bold text-slate-600 dark:text-slate-300">
+                    {moment(nc.date).format('DD/MM/YYYY HH:mm')}
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase group-hover:text-indigo-600 transition-colors">
+                      {nc.supplier}
+                    </p>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-col">
+                      <span className="text-xs font-black text-slate-700 dark:text-slate-200">Ord: {nc.orderNum}</span>
+                      <span className="text-[9px] font-medium text-slate-400">Riga: {nc.orderLine}</span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="text-[10px] font-medium text-slate-500 max-w-xs truncate" title={nc.articleDesc}>
+                      {nc.articleDesc}
+                    </p>
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                    <span className="px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-black">
+                      {nc.qteScart}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-[10px] font-bold text-slate-400 italic">
+                    {nc.operator}
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan="7" className="px-6 py-20 text-center opacity-40">
+                    <p className="font-black uppercase text-[10px] tracking-widest">Aucune donnée trouvée</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const SupplierPerformance = ({ lang, setActiveTab, setSelectedSupplier }) => {
   const t = translations[lang];
   const [data, setData] = useState([]);
@@ -1297,7 +1439,21 @@ const SupplierPerformance = ({ lang, setActiveTab, setSelectedSupplier }) => {
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [globalSearchResults, setGlobalSearchResults] = useState([]);
   const [searchingGlobal, setSearchingGlobal] = useState(false);
-  const [latestNCs, setLatestNCs] = useState([]);
+  const [filterCategory, setFilterCategory] = useState('all'); // all, excellent, good, improve
+
+  const normalize = (name) => {
+    if (!name) return '';
+    let n = String(name).toUpperCase().replace(/[.\-']/g, '').trim();
+    n = n.replace(/\b(SRL|SPA|SAS|SNC|SARL|UNIPERSONALE|LTD|GMBH)\b/g, ' ');
+    n = n.replace(/\bDI\s+.*(&|E|AND)\s*C\b.*$/g, ' ');
+    return n.replace(/\s+/g, ' ').trim();
+  };
+  const handleSupplierSelection = (name) => {
+    if (!name) { setFocusedSupplier(null); return; }
+    // Try to find the official name in the loaded data to ensure match
+    const official = [...new Set(data.map(d => d.supplier))].find(s => normalize(s) === normalize(name));
+    setFocusedSupplier(official || name);
+  };
 
   // Automation
   const [isSyncing, setIsSyncing] = useState(false);
@@ -1316,6 +1472,9 @@ const SupplierPerformance = ({ lang, setActiveTab, setSelectedSupplier }) => {
       // Refresh data
       const res = await axios.get(`${API_URL}/supplier-performance`);
       setData(res.data);
+
+      const resNC = await axios.get(`${API_URL}/latest-ncs`);
+      setLatestNCs(resNC.data);
     } catch (err) {
       console.error("Sync failed:", err);
     } finally {
@@ -1337,532 +1496,497 @@ const SupplierPerformance = ({ lang, setActiveTab, setSelectedSupplier }) => {
     };
     fetchPerformance();
 
-    // Fetch latest 3 NCs
-    const fetchNCs = async () => {
-      try {
-        const res = await axios.get(`${API_URL}/latest-ncs`);
-        setLatestNCs(res.data);
-      } catch (err) { console.error(err); }
-    };
-    fetchNCs();
-
-    // Fetch Performance Alerts (suppliers in RNC but missing from app)
-    const fetchAlerts = async () => {
-      try {
-        const res = await axios.get(`${API_URL}/performance-alerts`);
-        setPerformanceAlerts(res.data);
-      } catch (err) { console.error(err); }
-    };
-    fetchAlerts();
+    fetchPerformance();
   }, []);
 
-  // Handle Global Search with debounce effect (simple)
-  useEffect(() => {
-    if (!globalSearchQuery || globalSearchQuery.length < 2) {
-      setGlobalSearchResults([]);
-      return;
-    }
-    const delayDebounce = setTimeout(async () => {
-      setSearchingGlobal(true);
-      try {
-        const res = await axios.get(`${API_URL}/search-orders?q=${encodeURIComponent(globalSearchQuery)}`);
-        setGlobalSearchResults(res.data);
-      } catch (err) { console.error(err); }
-      finally { setSearchingGlobal(false); }
-    }, 500);
-    return () => clearTimeout(delayDebounce);
-  }, [globalSearchQuery]);
+  // Fetch Performance Alerts (suppliers in RNC but missing from app)
+  const fetchAlerts = async () => {
+    try {
+      const res = await axios.get(`${API_URL}/performance-alerts`);
+      setPerformanceAlerts(res.data);
+    } catch (err) { console.error(err); }
+  };
+  fetchAlerts();
+}, []);
 
-  useEffect(() => {
-    if (!focusedSupplier) { setSupplierOrders(null); return; }
-    const fetchOrders = async () => {
-      setLoadingOrders(true);
-      try {
-        const res = await axios.get(`${API_URL}/supplier/${encodeURIComponent(focusedSupplier)}`);
-        setSupplierOrders(res.data);
-      } catch (err) { console.error(err); setSupplierOrders(null); }
-      finally { setLoadingOrders(false); }
-    };
-    fetchOrders();
-  }, [focusedSupplier]);
+// Handle Global Search with debounce effect (simple)
+useEffect(() => {
+  if (!globalSearchQuery || globalSearchQuery.length < 2) {
+    setGlobalSearchResults([]);
+    return;
+  }
+  const delayDebounce = setTimeout(async () => {
+    setSearchingGlobal(true);
+    try {
+      const res = await axios.get(`${API_URL}/search-orders?q=${encodeURIComponent(globalSearchQuery)}`);
+      setGlobalSearchResults(res.data);
+    } catch (err) { console.error(err); }
+    finally { setSearchingGlobal(false); }
+  }, 500);
+  return () => clearTimeout(delayDebounce);
+}, [globalSearchQuery]);
 
-  if (loading) return (
-    <div className="flex flex-col items-center justify-center h-96 space-y-4">
-      <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      <p className="font-black text-slate-400 uppercase tracking-widest text-xs">{t.loading_analysis}</p>
-    </div>
-  );
+useEffect(() => {
+  if (!focusedSupplier) { setSupplierOrders(null); return; }
+  const fetchOrders = async () => {
+    setLoadingOrders(true);
+    try {
+      const res = await axios.get(`${API_URL}/supplier/${encodeURIComponent(focusedSupplier)}`);
+      setSupplierOrders(res.data);
+    } catch (err) { console.error(err); setSupplierOrders(null); }
+    finally { setLoadingOrders(false); }
+  };
+  fetchOrders();
+}, [focusedSupplier]);
 
-  const months = [...new Set(data.map(d => d.month))].sort().reverse();
-  const filteredData = selectedMonth === 'all' ? data : data.filter(d => d.month === selectedMonth);
-  const supplierList = [...new Set(data.map(d => d.supplier))].sort();
+if (loading) return (
+  <div className="flex flex-col items-center justify-center h-96 space-y-4">
+    <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+    <p className="font-black text-slate-400 uppercase tracking-widest text-xs">{t.loading_analysis}</p>
+  </div>
+);
 
-  const ranking = _(filteredData)
+const months = [...new Set(data.map(d => d.month))].sort().reverse();
+const filteredData = selectedMonth === 'all' ? data : data.filter(d => d.month === selectedMonth);
+const supplierList = [...new Set(data.map(d => d.supplier))].sort();
+
+const getRankingForMonth = (targetMonth) => {
+  const dataForMonth = targetMonth === 'all' ? data : data.filter(d => d.month === targetMonth);
+  return _(dataForMonth)
     .groupBy('supplier')
     .map((entries, supplier) => ({
       supplier,
       avgScore: parseFloat(_.meanBy(entries, 'score').toFixed(1)),
       totalNC: _.sumBy(entries, 'ncLines'),
-      totalOT: _.sumBy(entries, 'otLines'),
-      totalLines: _.sumBy(entries, 'totalLines')
+      totalLines: _.sumBy(entries, 'totalLines'),
+      totalOT: _.sumBy(entries, 'otLines')
     }))
-    .orderBy(['avgScore'], ['desc'])
     .value();
+};
 
-  const focusedPerf = focusedSupplier ? ranking.find(r => r.supplier === focusedSupplier) : null;
+const currentMonthRanking = getRankingForMonth(selectedMonth);
 
-  return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+// Logic for evolution (Trend)
+let prevMonth = null;
+if (selectedMonth !== 'all') {
+  const currentIndex = months.indexOf(selectedMonth);
+  if (currentIndex !== -1 && currentIndex < months.length - 1) {
+    prevMonth = months[currentIndex + 1];
+  }
+}
 
-      {/* HEADER commun */}
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-4">
-        <div className="flex gap-8 items-center">
-          <div className="w-20 h-20 rounded-3xl bg-indigo-600 flex items-center justify-center text-white shadow-2xl shadow-indigo-600/40 rotate-3">
-            <Activity size={40} />
-          </div>
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h2 className="text-3xl font-black tracking-tight">{lang === 'fr' ? 'Performance Fournisseurs' : 'Performance Fornitori'}</h2>
+const prevMonthRanking = prevMonth ? getRankingForMonth(prevMonth) : [];
+
+const ranking = currentMonthRanking.map(curr => {
+  const prev = prevMonthRanking.find(p => p.supplier === curr.supplier);
+  let trend = 'stable';
+  let diff = 0;
+  if (prev) {
+    diff = parseFloat((curr.avgScore - prev.avgScore).toFixed(1));
+    if (diff >= 0.1) trend = 'up';
+    else if (diff <= -0.1) trend = 'down';
+  }
+  return { ...curr, trend, diff };
+});
+
+const finalRanking = _.orderBy(ranking, ['avgScore'], ['desc']);
+
+const suppliersToImprove = finalRanking.filter(r => r.avgScore <= 80);
+
+const filteredRanking = finalRanking.filter(r => {
+  if (filterCategory === 'all') return true;
+  if (filterCategory === 'excellent') return r.avgScore > 90;
+  if (filterCategory === 'good') return r.avgScore > 80 && r.avgScore <= 90;
+  if (filterCategory === 'improve') return r.avgScore <= 80;
+  return true;
+});
+
+const focusedPerf = focusedSupplier ? finalRanking.find(r => r.supplier === focusedSupplier) : null;
+const globalTotalNC = _.sumBy(finalRanking, 'totalNC');
+
+return (
+  <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+
+    {/* HEADER: Clean & Industrial */}
+    <header className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-8 bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
+      <div className="flex gap-6 items-center flex-1">
+        <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-xl shadow-indigo-600/20">
+          <Activity size={32} />
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mr-2">
+              {lang === 'fr' ? 'Performance Fournisseurs' : 'Performance Fornitori'}
+            </h2>
+            <div className="flex items-center gap-2">
               {performanceAlerts.hasAlerts && (
                 <button
                   onClick={() => setShowAlarmsModal(true)}
-                  className="flex items-center gap-2 px-3 py-1 bg-rose-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg animate-pulse shadow-lg shadow-rose-500/30 hover:scale-105 transition-transform"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-rose-500 text-white text-[9px] font-black uppercase tracking-widest rounded-lg animate-pulse shadow-lg shadow-rose-500/30 hover:scale-105 transition-transform"
                 >
                   <AlertTriangle size={12} />
                   {lang === 'fr' ? 'Alerte Data' : 'Allerta Dati'}
                 </button>
               )}
-              <span className="px-4 py-1.5 bg-indigo-100 text-indigo-600 text-[10px] font-black uppercase tracking-widest rounded-full border-2 border-indigo-200 flex items-center gap-2">
+              <span className="px-3 py-1.5 bg-indigo-50 text-indigo-600 text-[9px] font-black uppercase tracking-widest rounded-lg border border-indigo-100 flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-pulse"></div>
                 KPI LIVE
               </span>
               <button
                 onClick={handleManualSync}
                 disabled={isSyncing}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all shadow-lg ${isSyncing
-                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                  : 'bg-white text-indigo-600 border-2 border-indigo-100 hover:border-indigo-400 hover:bg-indigo-50 active:scale-95'
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${isSyncing
+                  ? 'bg-slate-50 text-slate-400 cursor-not-allowed'
+                  : 'bg-white text-emerald-600 border border-emerald-100 dark:border-slate-800 hover:bg-emerald-50 active:scale-95'
                   }`}
               >
                 <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
-                {isSyncing ? (lang === 'fr' ? 'Synchronisation...' : 'Sincronizzazione...') : (lang === 'fr' ? 'Sync M06' : 'Sincronizza M06')}
+                {isSyncing ? (lang === 'fr' ? 'Sync...' : 'Sync...') : (lang === 'fr' ? 'Sync M06' : 'Sync M06')}
               </button>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">DerniÃ¨re: {lastSync}</span>
             </div>
-            <p className="text-slate-500 text-lg font-medium">{lang === 'fr' ? 'Score calculé sur le taux de Non-Conformes (90%) et la ponctualité (10%).' : 'Punteggio su NC (90%) e puntualitÃ  (10%).'}</p>
           </div>
+          <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            {t.last_sync}: <span className="text-slate-900 dark:text-slate-200">{lastSync}</span>
+          </p>
         </div>
-        <div className="flex gap-4 flex-wrap">
-          {/* Sélecteur fournisseur */}
-          <div className="min-w-[240px]">
-            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 block">{lang === 'fr' ? 'Fournisseur' : 'Fornitore'}</label>
-            <select value={focusedSupplier || ''} onChange={(e) => setFocusedSupplier(e.target.value || null)}
-              className="w-full h-14 bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 rounded-2xl px-6 font-black text-slate-700 focus:border-indigo-600 transition-all outline-none shadow-sm">
-              <option value="">{lang === 'fr' ? '”” Tous les fournisseurs ””' : '”” Tutti i fornitori ””'}</option>
-              {supplierList.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-          {/* Sélecteur mois (visible seulement en vue globale) */}
-          {!focusedSupplier && (
-            <div className="min-w-[200px]">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 block">{lang === 'fr' ? "Période d'analyse" : 'Periodo di analisi'}</label>
-              <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}
-                className="w-full h-14 bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 rounded-2xl px-6 font-black text-slate-700 focus:border-indigo-600 transition-all outline-none shadow-sm">
-                <option value="all">{lang === 'fr' ? 'Tous les mois' : 'Tutti i mesi'}</option>
-                {months.map(m => <option key={m} value={m}>{moment(m, 'YYYY-MM').format('MMMM YYYY')}</option>)}
-              </select>
+      </div>
+
+      <div className="flex gap-4 flex-wrap items-center bg-slate-50/50 dark:bg-slate-800/50 p-4 rounded-[2rem] border border-slate-100 dark:border-slate-800">
+        {/* Sélecteur fournisseur */}
+        <div className="relative">
+          <select value={focusedSupplier || ''} onChange={(e) => setFocusedSupplier(e.target.value || null)}
+            className="w-full sm:w-64 h-12 bg-white dark:bg-slate-900 border-none rounded-xl px-4 pl-10 font-black text-[11px] uppercase tracking-widest text-slate-600 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none shadow-sm appearance-none">
+            <option value="">{lang === 'fr' ? '”” Tous les fournisseurs ””' : '”” Tutti i fornitori ””'}</option>
+            {supplierList.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        </div>
+
+        {/* Sélecteur mois */}
+        <div className="relative">
+          <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}
+            className="w-full sm:w-48 h-12 bg-white dark:bg-slate-900 border-none rounded-xl px-4 pl-10 font-black text-[11px] uppercase tracking-widest text-slate-600 dark:text-slate-300 focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none shadow-sm appearance-none">
+            <option value="all">{lang === 'fr' ? 'Tous les mois' : 'Tutti i mesi'}</option>
+            {months.map(m => <option key={m} value={m}>{moment(m, 'YYYY-MM').format('MMMM YYYY')}</option>)}
+          </select>
+          <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        </div>
+      </div>
+    </header>
+
+    {/* 🚩 FOCUS: FOURNISSEURS À AMÉLIORER (NEW) */}
+    {!focusedSupplier && suppliersToImprove.length > 0 && filterCategory !== 'improve' && (
+      <div className="bg-amber-50 dark:bg-amber-900/10 border-2 border-amber-100 dark:border-amber-900/30 p-6 rounded-[2.5rem] flex flex-col md:flex-row items-center gap-6 animate-in slide-in-from-top-4 duration-500">
+        <div className="w-14 h-14 bg-amber-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <AlertCircle size={28} />
+        </div>
+        <div className="flex-1">
+          <h4 className="text-lg font-black text-amber-900 dark:text-amber-100 uppercase tracking-tight">Attention : {suppliersToImprove.length} {lang === 'fr' ? 'fournisseurs sous l\'objectif' : 'fornitori sotto l\'obiettivo'}</h4>
+          <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
+            {lang === 'fr'
+              ? 'Ces partenaires ont un score inférieur à 80. Une action corrective est recommandée.'
+              : 'Questi partner hanno un punteggio inferiore a 80. Si consiglia un\'azione correttiva.'}
+          </p>
+        </div>
+        <button
+          onClick={() => setFilterCategory('improve')}
+          className="px-6 py-3 bg-white dark:bg-slate-800 text-amber-600 font-black text-xs uppercase tracking-widest rounded-xl shadow-sm border border-amber-100 hover:bg-amber-500 hover:text-white transition-all">
+          {lang === 'fr' ? 'Voir la liste critique' : 'Vedi la lista critica'}
+        </button>
+      </div>
+    )}
+
+    {/* â•â•â• VUE DÉTAIL FOURNISSEUR â•â•â• */}
+    {focusedSupplier ? (
+      <div className="space-y-8">
+        {/* Back + KPIs */}
+        <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
+          <button onClick={() => setFocusedSupplier(null)}
+            className="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm rounded-2xl transition-colors">
+            <ChevronLeft size={18} /> {lang === 'fr' ? 'Retour vue globale' : 'Torna alla vista globale'}
+          </button>
+          {(focusedPerf || supplierOrders) && (
+            <div className="flex gap-4 flex-wrap">
+              {[
+                {
+                  label: lang === 'fr' ? 'Score de Performance' : 'Punteggio Performance',
+                  val: focusedPerf?.avgScore ?? supplierOrders?.perfScore ?? '-',
+                  c: 'indigo'
+                },
+                {
+                  label: lang === 'fr' ? 'Total Lignes' : 'Totale Righe',
+                  val: focusedPerf?.totalLines ?? supplierOrders?.nbOrders ?? '-',
+                  c: 'slate',
+                  onClick: () => { setShowOnlyNC(false); setShowOnlyLate(false); }
+                },
+                {
+                  label: 'NC',
+                  val: focusedPerf?.totalNC ?? supplierOrders?.ncCount ?? '-',
+                  c: 'rose',
+                  active: showOnlyNC,
+                  onClick: () => { setShowOnlyNC(!showOnlyNC); setShowOnlyLate(false); }
+                },
+                {
+                  label: 'RET',
+                  val: supplierOrders?.lates ?? '-',
+                  c: 'orange',
+                  active: showOnlyLate,
+                  onClick: () => { setShowOnlyLate(!showOnlyLate); setShowOnlyNC(false); }
+                },
+                {
+                  label: 'OT',
+                  val: focusedPerf?.totalOT ?? (supplierOrders ? supplierOrders.nbOrders - supplierOrders.lates : '-'),
+                  c: 'emerald'
+                },
+              ].map((kpi, i) => (
+                <div key={i}
+                  onClick={kpi.onClick}
+                  className={`bg-white dark:bg-slate-900 border ${kpi.active ? `border-${kpi.c}-500 ring-2 ring-${kpi.c}-500/20` : 'border-slate-100 dark:border-slate-800'} rounded-2xl px-6 py-4 shadow-sm min-w-[120px] ${kpi.onClick ? 'cursor-pointer hover:shadow-md transition-all active:scale-95' : ''}`}>
+                  <p className={`text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1 group-hover:text-${kpi.c}-500 transition-colors`}>{kpi.label}</p>
+                  <p className={`text-2xl font-black text-${kpi.c}-600`}>{kpi.val}</p>
+                </div>
+              ))}
             </div>
           )}
         </div>
-      </header>
 
-      {/* â•â•â• VUE DÉTAIL FOURNISSEUR â•â•â• */}
-      {focusedSupplier ? (
-        <div className="space-y-8">
-          {/* Back + KPIs */}
-          <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
-            <button onClick={() => setFocusedSupplier(null)}
-              className="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm rounded-2xl transition-colors">
-              <ChevronLeft size={18} /> {lang === 'fr' ? 'Retour vue globale' : 'Torna alla vista globale'}
-            </button>
-            {(focusedPerf || supplierOrders) && (
-              <div className="flex gap-4 flex-wrap">
-                {[
-                  {
-                    label: lang === 'fr' ? 'Score de Performance' : 'Punteggio Performance',
-                    val: focusedPerf?.avgScore ?? supplierOrders?.perfScore ?? '-',
-                    c: 'indigo'
-                  },
-                  {
-                    label: lang === 'fr' ? 'Total Lignes' : 'Totale Righe',
-                    val: focusedPerf?.totalLines ?? supplierOrders?.nbOrders ?? '-',
-                    c: 'slate',
-                    onClick: () => { setShowOnlyNC(false); setShowOnlyLate(false); }
-                  },
-                  {
-                    label: 'NC',
-                    val: focusedPerf?.totalNC ?? supplierOrders?.ncCount ?? '-',
-                    c: 'rose',
-                    active: showOnlyNC,
-                    onClick: () => { setShowOnlyNC(!showOnlyNC); setShowOnlyLate(false); }
-                  },
-                  {
-                    label: 'RET',
-                    val: supplierOrders?.lates ?? '-',
-                    c: 'orange',
-                    active: showOnlyLate,
-                    onClick: () => { setShowOnlyLate(!showOnlyLate); setShowOnlyNC(false); }
-                  },
-                  {
-                    label: 'OT',
-                    val: focusedPerf?.totalOT ?? (supplierOrders ? supplierOrders.nbOrders - supplierOrders.lates : '-'),
-                    c: 'emerald'
-                  },
-                ].map((kpi, i) => (
-                  <div key={i}
-                    onClick={kpi.onClick}
-                    className={`bg-white dark:bg-slate-900 border ${kpi.active ? `border-${kpi.c}-500 ring-2 ring-${kpi.c}-500/20` : 'border-slate-100 dark:border-slate-800'} rounded-2xl px-6 py-4 shadow-sm min-w-[120px] ${kpi.onClick ? 'cursor-pointer hover:shadow-md transition-all active:scale-95' : ''}`}>
-                    <p className={`text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1 group-hover:text-${kpi.c}-500 transition-colors`}>{kpi.label}</p>
-                    <p className={`text-2xl font-black text-${kpi.c}-600`}>{kpi.val}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Tableau des commandes */}
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div className="p-8 border-b border-slate-50 dark:border-slate-800 flex flex-col xl:flex-row gap-6 xl:items-center justify-between">
-              <div className="flex-1">
-                <h4 className="text-xl font-black text-slate-900 dark:text-white">{focusedSupplier}</h4>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
-                  {lang === 'fr' ? 'Lignes de commande' : 'Righe di ordine'}{supplierOrders?.orders ? ` — ${supplierOrders.orders.length} ${lang === 'fr' ? 'lignes' : 'righe'}` : ''}
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                {/* Search Input */}
-                <div className="relative w-full sm:w-80">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                  <input
-                    type="text"
-                    placeholder={lang === 'fr' ? 'Rechercher article, ordre...' : 'Cerca articolo, ordine...'}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full h-11 pl-12 pr-4 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-xs font-bold outline-none ring-2 ring-transparent focus:ring-indigo-500/20 transition-all"
-                  />
-                  {searchTerm && (
-                    <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                      <X size={14} />
-                    </button>
-                  )}
-                </div>
-
-                {/* NC Toggle */}
-                <button
-                  onClick={() => setShowOnlyNC(!showOnlyNC)}
-                  className={`flex items-center gap-2 h-11 px-5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${showOnlyNC ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
-                >
-                  <AlertTriangle size={14} />
-                  {lang === 'fr' ? 'Uniquement NC' : 'Solo NC'}
-                </button>
-              </div>
-
-              {supplierOrders?.orders && (
-                <div className="text-right hidden xl:block">
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total</p>
-                  <p className="text-xl font-black text-slate-900 dark:text-white">{(_.sumBy(supplierOrders.orders, 'valeur') / 1000).toFixed(1)}k€</p>
-                </div>
-              )}
+        {/* 📈 PERFORMANCE HISTORY CHART */}
+        {focusedSupplier && (
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm p-8 overflow-hidden">
+            <div className="flex items-center gap-4 mb-8">
+              <div className="bg-indigo-50 dark:bg-indigo-900/30 p-2.5 rounded-xl text-indigo-600"><BarChart3 size={20} /></div>
+              <h4 className="text-lg font-black text-slate-800 dark:text-white uppercase tracking-tighter">{lang === 'fr' ? 'Évolution de la Performance' : 'Evoluzione Performance'}</h4>
             </div>
-            {loadingOrders ? (
-              <div className="flex justify-center items-center h-48">
-                <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={
+                  months.slice().reverse().map(m => {
+                    const monthData = data.filter(d => d.month === m && d.supplier === focusedSupplier);
+                    return {
+                      month: moment(m, 'YYYY-MM').format('MMM YY'),
+                      score: monthData.length > 0 ? parseFloat(_.meanBy(monthData, 'score').toFixed(1)) : null
+                    };
+                  }).filter(d => d.score !== null)
+                }>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} />
+                  <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', fontWeight: 'bold' }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="score"
+                    stroke="#6366f1"
+                    strokeWidth={4}
+                    dot={{ r: 4, strokeWidth: 2, fill: '#fff' }}
+                    activeDot={{ r: 6, strokeWidth: 0 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Tableau des commandes */}
+        <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="p-8 border-b border-slate-50 dark:border-slate-800 flex flex-col xl:flex-row gap-6 xl:items-center justify-between">
+            <div className="flex-1">
+              <h4 className="text-xl font-black text-slate-900 dark:text-white">{focusedSupplier}</h4>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                {lang === 'fr' ? 'Lignes de commande' : 'Righe di ordine'}{supplierOrders?.orders ? ` — ${supplierOrders.orders.length} ${lang === 'fr' ? 'lignes' : 'righe'}` : ''}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              {/* Search Input */}
+              <div className="relative w-full sm:w-80">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                <input
+                  type="text"
+                  placeholder={lang === 'fr' ? 'Rechercher article, ordre...' : 'Cerca articolo, ordine...'}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full h-11 pl-12 pr-4 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-xs font-bold outline-none ring-2 ring-transparent focus:ring-indigo-500/20 transition-all"
+                />
+                {searchTerm && (
+                  <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <X size={14} />
+                  </button>
+                )}
               </div>
-            ) : supplierOrders?.orders?.length > 0 ? (() => {
-              const filteredOrders = supplierOrders.orders.filter(order => {
-                const matchesSearch = !searchTerm ||
-                  order.article?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  order.articleId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  String(order.orderNum || '').toLowerCase().includes(searchTerm.toLowerCase());
 
-                const matchesNC = !showOnlyNC || order.hasNC;
-                const matchesLate = !showOnlyLate || order.status === 'En retard';
+              {/* NC Toggle */}
+              <button
+                onClick={() => setShowOnlyNC(!showOnlyNC)}
+                className={`flex items-center gap-2 h-11 px-5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${showOnlyNC ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}
+              >
+                <AlertTriangle size={14} />
+                {lang === 'fr' ? 'Uniquement NC' : 'Solo NC'}
+              </button>
+            </div>
 
-                return matchesSearch && matchesNC && matchesLate;
-              });
-
-              return (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 dark:bg-slate-800/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.15em]">
-                        <th className="px-6 py-4">{lang === 'fr' ? 'N° Ordre' : 'N° Ordine'}</th>
-                        <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Riga' : 'Riga'}</th>
-                        <th className="px-6 py-4">{lang === 'fr' ? 'Article' : 'Articolo'}</th>
-                        <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Qté' : 'Qtà'}</th>
-                        <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Date Req.' : 'Data Rich.'}</th>
-                        <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Date Conf.' : 'Data Conf.'}</th>
-                        <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Retard' : 'Ritardo'}</th>
-                        <th className="px-6 py-4 text-center">Status</th>
-                        <th className="px-6 py-4 text-center">NC</th>
-                        <th className="px-6 py-4 text-right pr-8">{lang === 'fr' ? 'Valeur (€)' : 'Valore (€)'}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-                      {filteredOrders.length > 0 ? filteredOrders.map((order, i) => {
-                        const isLate = order.status === 'En retard';
-                        const isEarly = order.status === 'En avance';
-                        const statusColor = isLate
-                          ? 'text-rose-600 bg-rose-50 border-rose-100'
-                          : isEarly
-                            ? 'text-indigo-600 bg-indigo-50 border-indigo-100'
-                            : 'text-emerald-600 bg-emerald-50 border-emerald-100';
-                        return (
-                          <tr key={i} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${isLate ? 'border-l-4 border-rose-400' : order.hasNC ? 'border-l-4 border-orange-400' : ''}`}>
-                            <td className="px-6 py-4 font-black text-slate-700 dark:text-slate-300 font-mono text-xs">{order.orderNum || '—'}</td>
-                            <td className="px-6 py-4 text-center font-mono text-slate-500 text-xs">{order.orderLine || '—'}</td>
-                            <td className="px-6 py-4 max-w-[220px]">
-                              <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{order.article}</p>
-                              <p className="text-[9px] text-slate-400 font-mono mt-0.5">{order.articleId}</p>
-                            </td>
-                            <td className="px-6 py-4 text-center font-bold text-slate-600">{order.qte}</td>
-                            <td className="px-6 py-4 text-center font-mono text-slate-500">{order.dateRequest ? moment(order.dateRequest).format('DD/MM/YY') : '—'}</td>
-                            <td className="px-6 py-4 text-center font-mono text-slate-500">{order.dateConfirm ? moment(order.dateConfirm).format('DD/MM/YY') : <span className="text-amber-500 font-black">—</span>}</td>
-                            <td className="px-6 py-4 text-center">{order.delay > 0 ? <span className="font-black text-rose-500">+{order.delay}j</span> : <span className="text-slate-300">—</span>}</td>
-                            <td className="px-6 py-4 text-center">
-                              <span className={`px-3 py-1 rounded-xl font-black text-[10px] border ${statusColor}`}>{order.status}</span>
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              {order.hasNC
-                                ? <span className="px-2.5 py-1 rounded-lg font-black text-[10px] bg-orange-100 text-orange-600 border border-orange-200">NC</span>
-                                : <span className="text-slate-200 text-xs">—</span>}
-                            </td>
-                            <td className="px-6 py-4 text-right pr-8 font-black text-slate-800 dark:text-white">
-                              {order.valeur?.toLocaleString('fr-FR', { minimumFractionDigits: 0 })} €
-                            </td>
-                          </tr>
-                        );
-                      }) : (
-                        <tr>
-                          <td colSpan={10} className="px-6 py-12 text-center text-slate-400 font-black uppercase tracking-widest text-[10px]">
-                            {lang === 'fr' ? 'Aucun résultat correspondant.' : 'Nessun risultato corrispondente.'}
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                    {filteredOrders.length > 0 && (
-                      <tfoot>
-                        <tr className="bg-slate-50 dark:bg-slate-800 font-black text-slate-700 border-t-2 border-slate-100 dark:border-slate-700">
-                          <td colSpan={7} className="px-6 py-5 text-[10px] uppercase tracking-widest">
-                            {filteredOrders.length} {lang === 'fr' ? 'résultats' : 'risultati'}
-                          </td>
-                          <td className="px-6 py-5 text-center">
-                            <span className="text-rose-500 font-black">{filteredOrders.filter(o => o.status === 'En retard').length} {lang === 'fr' ? 'ret.' : 'ritardi'}</span>
-                          </td>
-                          <td className="px-6 py-5 text-center">
-                            <span className="text-orange-500 font-black">{filteredOrders.filter(o => o.hasNC).length} NC</span>
-                          </td>
-                          <td className="px-6 py-5 text-right pr-8 text-lg">
-                            {(_.sumBy(filteredOrders, 'valeur') / 1000).toFixed(1)}k €
-                          </td>
-                        </tr>
-                      </tfoot>
-                    )}
-                  </table>
-                </div>
-              );
-            })() : (
-              <div className="flex justify-center items-center h-48 text-slate-400 font-black text-sm uppercase">
-                {lang === 'fr' ? 'Aucune commande trouvée.' : 'Nessun ordine trovato.'}
+            {supplierOrders?.orders && (
+              <div className="text-right hidden xl:block">
+                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total</p>
+                <p className="text-xl font-black text-slate-900 dark:text-white">{(_.sumBy(supplierOrders.orders, 'valeur') / 1000).toFixed(1)}k€</p>
               </div>
             )}
           </div>
+          {loadingOrders ? (
+            <div className="flex justify-center items-center h-48">
+              <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          ) : supplierOrders?.orders?.length > 0 ? (() => {
+            const filteredOrders = supplierOrders.orders.filter(order => {
+              const matchesSearch = !searchTerm ||
+                order.article?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                order.articleId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                String(order.orderNum || '').toLowerCase().includes(searchTerm.toLowerCase());
 
-          {/* â• â• â•  TABLEAU DES NC INDÉPENDANT (DEMANDÉ) â• â• â•  */}
-          {supplierOrders?.rncLines && supplierOrders.rncLines.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border-2 border-rose-100 dark:border-rose-900/30 shadow-xl shadow-rose-500/5 overflow-hidden">
-              <div className="p-8 border-b border-rose-50 dark:border-rose-900/20 bg-rose-50/30">
-                <div className="flex items-center gap-4">
-                  <div className="bg-rose-500 text-white p-2 rounded-xl"><AlertTriangle size={20} /></div>
-                  <div>
-                    <h4 className="text-xl font-black text-rose-900 dark:text-rose-100">{lang === 'fr' ? 'Détails des Non-Conformités (RNC)' : 'Dettagli Non ConformitÃ  (RNC)'}</h4>
-                    <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mt-1">Données extraites du dossier M06</p>
-                  </div>
-                </div>
-              </div>
+              const matchesNC = !showOnlyNC || order.hasNC;
+              const matchesLate = !showOnlyLate || order.status === 'En retard';
+
+              return matchesSearch && matchesNC && matchesLate;
+            });
+
+            return (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-rose-50/50 dark:bg-rose-900/20 text-rose-600 font-black uppercase tracking-[0.2em] text-[10px]">
-                      <th className="px-8 py-5">N° Ordre</th>
-                      <th className="px-8 py-5 text-center">Riga</th>
-                      <th className="px-8 py-5">Articolo</th>
-                      <th className="px-8 py-5">Fornitore</th>
-                      <th className="px-8 py-5 text-center">Date RNC</th>
-                      <th className="px-8 py-5 text-center">Q. Ord</th>
-                      <th className="px-8 py-5 text-center">Q. Scart</th>
-                      <th className="px-8 py-5 text-right pr-8">Status</th>
+                    <tr className="bg-slate-50 dark:bg-slate-800/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.15em]">
+                      <th className="px-6 py-4">{lang === 'fr' ? 'N° Ordre' : 'N° Ordine'}</th>
+                      <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Riga' : 'Riga'}</th>
+                      <th className="px-6 py-4">{lang === 'fr' ? 'Article' : 'Articolo'}</th>
+                      <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Qté' : 'Qtà'}</th>
+                      <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Date Req.' : 'Data Rich.'}</th>
+                      <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Date Conf.' : 'Data Conf.'}</th>
+                      <th className="px-6 py-4 text-center">{lang === 'fr' ? 'Retard' : 'Ritardo'}</th>
+                      <th className="px-6 py-4 text-center">Status</th>
+                      <th className="px-6 py-4 text-center">NC</th>
+                      <th className="px-6 py-4 text-right pr-8">{lang === 'fr' ? 'Valeur (€)' : 'Valore (€)'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-rose-50 dark:divide-rose-900/10">
-                    {supplierOrders.rncLines.map((nc, idx) => (
-                      <tr key={idx} className="hover:bg-rose-50/30 transition-colors">
-                        <td className="px-8 py-5 font-mono font-black text-rose-700 dark:text-rose-300">
-                          #{nc.orderNum || 'N/A'}
-                        </td>
-                        <td className="px-8 py-5 text-center font-bold text-slate-400 font-mono">
-                          {nc.orderLine || '—'}
-                        </td>
-                        <td className="px-8 py-5 min-w-[200px]">
-                          <p className="font-black text-slate-800 dark:text-slate-100 text-[10px] uppercase truncate" title={nc.articleDesc}>
-                            {nc.articleDesc || '—'}
-                          </p>
-                        </td>
-                        <td className="px-8 py-5">
-                          <p className="font-black text-slate-700 dark:text-slate-200 uppercase text-[10px]">{nc.supplier}</p>
-                        </td>
-                        <td className="px-8 py-5 text-center font-bold text-slate-500">{nc.date ? moment(nc.date).format('DD/MM/YYYY') : '-'}</td>
-                        <td className="px-8 py-5 text-center font-black text-indigo-600">{nc.qteOrd || '—'}</td>
-                        <td className="px-8 py-5 text-center font-black text-rose-600">{nc.qteScart || '—'}</td>
-                        <td className="px-8 py-5 text-right pr-8">
-                          <span className="px-3 py-1 bg-rose-100 text-rose-600 rounded-lg text-[9px] font-black uppercase tracking-widest border border-rose-200">NON CONFORME</span>
+                  <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                    {filteredOrders.length > 0 ? filteredOrders.map((order, i) => {
+                      const isLate = order.status === 'En retard';
+                      const isEarly = order.status === 'En avance';
+                      const statusColor = isLate
+                        ? 'text-rose-600 bg-rose-50 border-rose-100'
+                        : isEarly
+                          ? 'text-indigo-600 bg-indigo-50 border-indigo-100'
+                          : 'text-emerald-600 bg-emerald-50 border-emerald-100';
+                      return (
+                        <tr key={i} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors ${isLate ? 'border-l-4 border-rose-400' : order.hasNC ? 'border-l-4 border-orange-400' : ''}`}>
+                          <td className="px-6 py-4 font-black text-slate-700 dark:text-slate-300 font-mono text-xs">{order.orderNum || '—'}</td>
+                          <td className="px-6 py-4 text-center font-mono text-slate-500 text-xs">{order.orderLine || '—'}</td>
+                          <td className="px-6 py-4 max-w-[220px]">
+                            <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{order.article}</p>
+                            <p className="text-[9px] text-slate-400 font-mono mt-0.5">{order.articleId}</p>
+                          </td>
+                          <td className="px-6 py-4 text-center font-bold text-slate-600">{order.qte}</td>
+                          <td className="px-6 py-4 text-center font-mono text-slate-500">{order.dateRequest ? moment(order.dateRequest).format('DD/MM/YY') : '—'}</td>
+                          <td className="px-6 py-4 text-center font-mono text-slate-500">{order.dateConfirm ? moment(order.dateConfirm).format('DD/MM/YY') : <span className="text-amber-500 font-black">—</span>}</td>
+                          <td className="px-6 py-4 text-center">{order.delay > 0 ? <span className="font-black text-rose-500">+{order.delay}j</span> : <span className="text-slate-300">—</span>}</td>
+                          <td className="px-6 py-4 text-center">
+                            <span className={`px-3 py-1 rounded-xl font-black text-[10px] border ${statusColor}`}>
+                              {lang === 'fr' ? order.status : (order.status === 'À temps' ? t.on_time : order.status === 'En avance' ? t.early : t.late)}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            {order.hasNC
+                              ? <span className="px-2.5 py-1 rounded-lg font-black text-[10px] bg-orange-100 text-orange-600 border border-orange-200">NC</span>
+                              : <span className="text-slate-200 text-xs">—</span>}
+                          </td>
+                          <td className="px-6 py-4 text-right pr-8 font-black text-slate-800 dark:text-white">
+                            {order.valeur?.toLocaleString('fr-FR', { minimumFractionDigits: 0 })} €
+                          </td>
+                        </tr>
+                      );
+                    }) : (
+                      <tr>
+                        <td colSpan={10} className="px-6 py-12 text-center text-slate-400 font-black uppercase tracking-widest text-[10px]">
+                          {lang === 'fr' ? 'Aucun résultat correspondant.' : 'Nessun risultato corrispondente.'}
                         </td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
+                  {filteredOrders.length > 0 && (
+                    <tfoot>
+                      <tr className="bg-slate-50 dark:bg-slate-800 font-black text-slate-700 border-t-2 border-slate-100 dark:border-slate-700">
+                        <td colSpan={7} className="px-6 py-5 text-[10px] uppercase tracking-widest">
+                          {filteredOrders.length} {lang === 'fr' ? 'résultats' : 'risultati'}
+                        </td>
+                        <td className="px-6 py-5 text-center">
+                          <span className="text-rose-500 font-black">{filteredOrders.filter(o => o.status === 'En retard').length} {lang === 'fr' ? 'ret.' : 'ritardi'}</span>
+                        </td>
+                        <td className="px-6 py-5 text-center">
+                          <span className="text-orange-500 font-black">{filteredOrders.filter(o => o.hasNC).length} NC</span>
+                        </td>
+                        <td className="px-6 py-5 text-right pr-8 text-lg">
+                          {(_.sumBy(filteredOrders, 'valeur') / 1000).toFixed(1)}k €
+                        </td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               </div>
+            );
+          })() : (
+            <div className="flex justify-center items-center h-48 text-slate-400 font-black text-sm uppercase">
+              {lang === 'fr' ? 'Aucune commande trouvée.' : 'Nessun ordine trovato.'}
             </div>
           )}
-
         </div>
-      ) : (
-        /* â•â•â• VUE GLOBALE â•â•â• */
-        <>
-          {/* Top 3 Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {ranking.slice(0, 3).map((item, idx) => (
-              <div key={idx}
-                onClick={() => setFocusedSupplier(item.supplier)}
-                className="relative bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 shadow-xl overflow-hidden group cursor-pointer hover:-translate-y-1 transition-transform">
-                <div className={`absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 rounded-full opacity-5 group-hover:scale-110 transition-transform ${idx === 0 ? 'bg-emerald-500' : idx === 1 ? 'bg-blue-500' : 'bg-amber-500'}`}></div>
-                <div className="flex justify-between items-start mb-6">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-lg ${idx === 0 ? 'bg-emerald-500 shadow-emerald-500/30' : idx === 1 ? 'bg-blue-500 shadow-blue-500/30' : 'bg-amber-500 shadow-amber-500/30'}`}>
-                    {idx + 1}
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Score Moyen</p>
-                    <p className={`text-4xl font-black ${item.avgScore > 80 ? 'text-emerald-500' : 'text-amber-500'}`}>{item.avgScore}</p>
-                  </div>
-                </div>
-                <h4 className="text-xl font-black text-slate-900 dark:text-white mb-2 truncate group-hover:text-indigo-600 transition-colors">{item.supplier}</h4>
-                <div className="flex gap-4 text-[10px] font-black uppercase text-slate-400">
-                  <span className="flex items-center gap-1"><Package size={12} className="text-indigo-500" /> {item.totalLines} {lang === 'fr' ? 'Lignes' : 'Righe'}</span>
-                  <span className="flex items-center gap-1"><AlertCircle size={12} className="text-rose-500" /> {item.totalNC} NC</span>
-                </div>
-                <p className="text-[9px] text-indigo-400 font-black mt-3 uppercase tracking-widest">{lang === 'fr' ? 'Voir les commandes â†’' : 'Vedi gli ordini â†’'}</p>
-              </div>
-            ))}
-          </div>
 
-          {/* Chart + Info */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm">
-              <div className="mb-10">
-                <h4 className="font-black text-2xl mb-1">{lang === 'fr' ? 'Distribution des Scores' : 'Distribuzione dei Punteggi'}</h4>
-                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">{selectedMonth === 'all' ? 'Toutes périodes' : moment(selectedMonth, 'YYYY-MM').format('MMMM YYYY')}</p>
-              </div>
-              <div className="h-96 flex items-center justify-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={[
-                        { name: lang === 'fr' ? 'Excellent (>90)' : 'Eccellente (>90)', value: ranking.filter(r => r.avgScore > 90).length, color: '#10b981' },
-                        { name: lang === 'fr' ? 'Bon (80-90)' : 'Buono (80-90)', value: ranking.filter(r => r.avgScore > 80 && r.avgScore <= 90).length, color: '#6366f1' },
-                        { name: lang === 'fr' ? 'À améliorer (<80)' : 'Da migliorare (<80)', value: ranking.filter(r => r.avgScore <= 80).length, color: '#f59e0b' }
-                      ].filter(d => d.value > 0)}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={80}
-                      outerRadius={120}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
-                      {[
-                        { name: 'Excellent', color: '#10b981' },
-                        { name: 'Bon', color: '#6366f1' },
-                        { name: 'À améliorer', color: '#f59e0b' }
-                      ].map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.1)', padding: '20px' }}
-                      itemStyle={{ fontWeight: 800 }}
-                    />
-                    <Legend verticalAlign="bottom" height={36} iconType="circle" />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-            <div className="bg-gradient-to-br from-indigo-700 to-indigo-900 p-8 rounded-[2.5rem] text-white flex flex-col justify-between shadow-2xl relative overflow-hidden group">
-              <Activity className="absolute -right-12 -top-12 opacity-10 group-hover:rotate-12 transition-transform duration-700" size={240} />
-              <div className="relative z-10">
-                <div className="bg-white/10 w-16 h-16 rounded-2xl flex items-center justify-center mb-8 border border-white/10"><CheckCircle2 size={32} /></div>
-                <h4 className="text-2xl font-black mb-6">Formule de Performance</h4>
-                <div className="space-y-6">
-                  <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <p className="text-[10px] uppercase font-black tracking-widest text-indigo-200 mb-2">Structure du Score</p>
-                    <p className="font-mono text-lg font-black">90% · Qualité (NC)</p>
-                    <p className="font-mono text-lg font-black">10% · Ponctualité (OT)</p>
-                  </div>
-                  <p className="text-sm font-medium leading-relaxed italic opacity-80">"Le score récompense la zéro-défaut. Une seule NC impacte fortement la note mensuelle."</p>
+        {/* â• â• â•  TABLEAU DES NC INDÉPENDANT (DEMANDÉ) â• â• â•  */}
+        {supplierOrders?.rncLines && supplierOrders.rncLines.length > 0 && (
+          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border-2 border-rose-100 dark:border-rose-900/30 shadow-xl shadow-rose-500/5 overflow-hidden">
+            <div className="p-8 border-b border-rose-50 dark:border-rose-900/20 bg-rose-50/30">
+              <div className="flex items-center gap-4">
+                <div className="bg-rose-500 text-white p-2 rounded-xl"><AlertTriangle size={20} /></div>
+                <div>
+                  <h4 className="text-xl font-black text-rose-900 dark:text-rose-100">{t.details_nc || (lang === 'fr' ? 'Détails des Non-Conformités (RNC)' : 'Dettagli Non Conformità (RNC)')}</h4>
+                  <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mt-1">{t.m06_data_extracted}</p>
                 </div>
               </div>
-              <div className="pt-8 relative z-10">
-                <div className="flex justify-between items-center bg-white/10 px-6 py-4 rounded-2xl border border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-widest">Total Analysé</span>
-                  <span className="text-xl font-black">{ranking.length} {lang === 'fr' ? 'Fournisseurs' : 'Fornitori'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Ranking Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden text-xs">
-            <div className="p-8 border-b border-slate-50 dark:border-slate-800">
-              <h4 className="text-xl font-black tracking-tight">{lang === 'fr' ? 'Classement Global Détaillé' : 'Classifica Globale Dettagliata'}</h4>
-              <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">{lang === 'fr' ? 'Cliquer sur une ligne pour voir les commandes' : 'Clicca su una riga per vedere gli ordini'}</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">
-                    <th className="px-8 py-5">Rang</th>
-                    <th className="px-8 py-5">Fournisseur</th>
-                    <th className="px-8 py-5 text-center">Volume</th>
-                    <th className="px-8 py-5 text-center">NC</th>
-                    <th className="px-8 py-5 text-center">OT %</th>
-                    <th className="px-8 py-5 text-right pr-12">Score</th>
+                  <tr className="bg-rose-50/50 dark:bg-rose-900/20 text-rose-600 font-black uppercase tracking-[0.2em] text-[10px]">
+                    <th className="px-8 py-5">{t.order_num}</th>
+                    <th className="px-8 py-5 text-center">{t.line}</th>
+                    <th className="px-8 py-5">{t.article}</th>
+                    <th className="px-8 py-5">{t.supplier}</th>
+                    <th className="px-8 py-5 text-center">{lang === 'fr' ? 'Date RNC' : 'Data RNC'}</th>
+                    <th className="px-8 py-5 text-center">{t.order_qty}</th>
+                    <th className="px-8 py-5 text-center">{t.scrapped_qty}</th>
+                    <th className="px-8 py-5 text-right pr-8">{t.status}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-                  {ranking.map((row, i) => (
-                    <tr key={i} className="hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group"
-                      onClick={() => setFocusedSupplier(row.supplier)}>
-                      <td className="px-8 py-5 font-black text-slate-400 text-sm">#{i + 1}</td>
-                      <td className="px-8 py-5">
-                        <p className="font-black text-slate-900 dark:text-white text-sm group-hover:text-indigo-600 transition-colors">{row.supplier}</p>
-                        <p className="text-[9px] uppercase font-black text-slate-400 tracking-widest mt-0.5 group-hover:text-indigo-400">{lang === 'fr' ? 'Voir les commandes â†’' : 'Vedi gli ordini â†’'}</p>
+                <tbody className="divide-y divide-rose-50 dark:divide-rose-900/10">
+                  {supplierOrders.rncLines.map((nc, idx) => (
+                    <tr key={idx} className="hover:bg-rose-50/30 transition-colors">
+                      <td className="px-8 py-5 font-mono font-black text-rose-700 dark:text-rose-300">
+                        #{nc.orderNum || 'N/A'}
                       </td>
-                      <td className="px-8 py-5 text-center font-bold text-slate-500">{row.totalLines}</td>
-                      <td className="px-8 py-5 text-center font-black text-rose-500">{row.totalNC}</td>
-                      <td className="px-8 py-5 text-center font-black text-emerald-500">{Math.round((row.totalOT / row.totalLines) * 100)}%</td>
-                      <td className="px-8 py-5 text-right pr-12">
-                        <span className={`inline-block px-4 py-2 rounded-xl font-black text-lg ${row.avgScore > 90 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : row.avgScore > 80 ? 'bg-indigo-50 text-indigo-600 border border-indigo-100' : 'bg-amber-50 text-amber-600 border border-amber-100'}`}>
-                          {row.avgScore}
-                        </span>
+                      <td className="px-8 py-5 text-center font-bold text-slate-400 font-mono">
+                        {nc.orderLine || '—'}
+                      </td>
+                      <td className="px-8 py-5 min-w-[200px]">
+                        <p className="font-black text-slate-800 dark:text-slate-100 text-[10px] uppercase truncate" title={nc.articleDesc}>
+                          {nc.articleDesc || '—'}
+                        </p>
+                      </td>
+                      <td className="px-8 py-5">
+                        <p className="font-black text-slate-700 dark:text-slate-200 uppercase text-[10px]">{nc.supplier}</p>
+                      </td>
+                      <td className="px-8 py-5 text-center font-bold text-slate-500">{nc.date ? moment(nc.date).format('DD/MM/YYYY') : '-'}</td>
+                      <td className="px-8 py-5 text-center font-black text-indigo-600">{nc.qteOrd || '—'}</td>
+                      <td className="px-8 py-5 text-center font-black text-rose-600">{nc.qteScart || '—'}</td>
+                      <td className="px-8 py-5 text-right pr-8">
+                        <span className="px-3 py-1 bg-rose-100 text-rose-600 rounded-lg text-[9px] font-black uppercase tracking-widest border border-rose-200">NON CONFORME</span>
                       </td>
                     </tr>
                   ))}
@@ -1870,193 +1994,337 @@ const SupplierPerformance = ({ lang, setActiveTab, setSelectedSupplier }) => {
               </table>
             </div>
           </div>
+        )}
 
+      </div>
+    ) : (
+      /* 🌐 VUE GLOBALE RÉORGANISÉE */
+      <div className="space-y-12">
 
-          {/* 🔍 SECTION RECHERCHE GLOBALE & NC (DEMANDÉ) */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-20 mt-12">
-            {/* Colonne Recherche */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="bg-indigo-50 dark:bg-indigo-900/30 p-3 rounded-2xl text-indigo-600">
-                    <Search size={24} />
+        {/* 1. SECTION KPI CLÉS : Formule & NC Side-by-Side */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+          {/* Carte Formule */}
+          <div className="bg-gradient-to-br from-indigo-700 to-indigo-900 p-8 rounded-[2.5rem] text-white flex flex-col justify-between shadow-xl relative overflow-hidden group min-h-[320px]">
+            <Activity className="absolute -right-8 -top-8 opacity-10 group-hover:rotate-12 transition-all duration-1000" size={180} />
+            <div className="relative z-10">
+              <div className="bg-white/10 w-14 h-14 rounded-2xl flex items-center justify-center mb-6 border border-white/10"><CheckCircle2 size={28} /></div>
+              <h4 className="text-xl font-black mb-4 tracking-tight">{lang === 'fr' ? 'Formule de Performance' : 'Formula di Performance'}</h4>
+              <div className="space-y-4">
+                <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
+                  <p className="text-[9px] uppercase font-black tracking-[0.2em] text-indigo-200 mb-2 opacity-60 font-mono">{t.score_structure}</p>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-black text-sm uppercase">90% · {t.quality} (NC)</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-300"></span>
                   </div>
-                  <div>
-                    <h4 className="text-xl font-black text-slate-900 dark:text-white">Recherche Globale d'Ordres</h4>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Saisir N° Ordre, Code Article ou Nom Fournisseur</p>
+                  <div className="flex justify-between items-center">
+                    <span className="font-black text-sm uppercase">10% · {t.punctuality_abbr} (OT)</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                   </div>
                 </div>
-
-                <div className="relative mb-8">
-                  <input
-                    type="text"
-                    placeholder="Ex: 2400785..."
-                    value={globalSearchQuery}
-                    onChange={(e) => setGlobalSearchQuery(e.target.value)}
-                    className="w-full h-16 bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 rounded-3xl px-8 font-bold text-lg outline-none transition-all shadow-inner"
-                  />
-                  {globalSearchQuery && (
-                    <button
-                      onClick={() => setGlobalSearchQuery('')}
-                      className="absolute right-14 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 transition-colors"
-                    >
-                      <X size={20} />
-                    </button>
-                  )}
-                  {searchingGlobal && (
-                    <div className="absolute right-6 top-1/2 -translate-y-1/2">
-                      <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                  )}
-                </div>
-
-                {globalSearchResults.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[11px]">
-                      <thead>
-                        <tr className="text-slate-400 font-black uppercase tracking-widest border-b border-slate-50 dark:border-slate-800">
-                          <th className="pb-4 pr-4">Ordre</th>
-                          <th className="pb-4 pr-4">Fournisseur</th>
-                          <th className="pb-4 pr-4">Article</th>
-                          <th className="pb-4 text-center pr-4">Statut</th>
-                          <th className="pb-4 text-center pr-4">NC</th>
-                          <th className="pb-4 text-right">Valeur</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {globalSearchResults.map((res, i) => (
-                          <tr key={i} className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 transition-colors cursor-pointer group"
-                            onClick={() => setFocusedSupplier(res.fournisseur)}>
-                            <td className="py-4 pr-4 font-black text-slate-700 dark:text-slate-300">
-                              <span className="text-indigo-600 group-hover:underline">#{res.orderNum}</span>
-                              <span className="text-slate-400 ml-1">· {res.orderLine}</span>
-                            </td>
-                            <td className="py-4 pr-4 font-bold max-w-[120px] truncate">{res.fournisseur}</td>
-                            <td className="py-4 pr-4">
-                              <p className="font-bold truncate max-w-[180px]">{res.article}</p>
-                              <p className="text-[9px] text-slate-400 font-mono italic">{res.articleId}</p>
-                            </td>
-                            <td className="py-4 pr-4 text-center">
-                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase border ${res.status === 'En retard' ? 'border-rose-100 bg-rose-50 text-rose-500' : 'border-emerald-100 bg-emerald-50 text-emerald-500'}`}>
-                                {res.status}
-                              </span>
-                            </td>
-                            <td className="py-4 pr-4 text-center">
-                              {res.hasNC && (
-                                <span className="w-5 h-5 bg-orange-500 text-white rounded-md flex items-center justify-center font-black mx-auto shadow-sm">!</span>
-                              )}
-                            </td>
-                            <td className="py-4 font-black text-right text-slate-800 dark:text-white">
-                              {res.valeur.toLocaleString()} €
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : globalSearchQuery.length >= 2 && !searchingGlobal ? (
-                  <div className="py-12 text-center text-slate-400 font-black uppercase tracking-widest text-xs">
-                    Aucun résultat pour cette recherche
-                  </div>
-                ) : (
-                  <div className="py-12 flex flex-col items-center justify-center opacity-30 grayscale group">
-                    <Package size={48} className="text-slate-300 group-hover:scale-110 transition-transform duration-500" />
-                    <p className="mt-4 font-black uppercase tracking-widest text-[10px]">Utilisez le champ ci-dessus pour chercher par article ou ordre</p>
-                  </div>
-                )}
+                <p className="text-xs font-medium leading-relaxed italic opacity-80 border-l-2 border-white/20 pl-4">
+                  {lang === 'fr' ? '"Le score récompense la zéro-défaut. Une seule NC impacte fortement la note mensuelle."' : '"Il punteggio premia lo zero difetti. Una singola NC influisce pesantemente sul voto."'}</p>
               </div>
             </div>
-
-            {/* Colonne "Les 3 Lignes NC" */}
-            <div className="space-y-6">
-              <div className="bg-gradient-to-br from-rose-500 to-rose-600 p-8 rounded-[2.5rem] shadow-xl text-white relative overflow-hidden h-full">
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-8">
-                    <AlertTriangle size={24} className="text-rose-100" />
-                    <h4 className="text-xl font-black">Points de Non-Conformité</h4>
-                  </div>
-
-                  <p className="text-xs font-black text-rose-100 uppercase tracking-widest mb-6 border-b border-white/20 pb-2">
-                    {lang === 'fr' ? 'Dernières NC détectées' : 'Ultime NC rilevate'}
-                  </p>
-
-                  <div className="space-y-4">
-                    {latestNCs.length > 0 ? latestNCs.map((nc, idx) => (
-                      <div key={idx}
-                        onClick={() => setFocusedSupplier(nc.fournisseur)}
-                        className="bg-white/10 hover:bg-white/20 p-5 rounded-2xl border border-white/10 cursor-pointer transition-all group scale-100 active:scale-95">
-                        <div className="flex justify-between items-start mb-3">
-                          <span className="bg-white/20 px-2 py-0.5 rounded text-[10px] font-mono">#{nc.orderNum}</span>
-                          <span className="text-[10px] font-black opacity-60">{moment(nc.dateRequest).format('DD/MM/YY')}</span>
-                        </div>
-                        <p className="font-black text-sm mb-1 truncate group-hover:text-rose-100 transition-colors uppercase">{nc.fournisseur}</p>
-                        <p className="text-[10px] font-medium opacity-80 truncate">{nc.article}</p>
-                        <div className="flex items-center gap-1 mt-3">
-                          <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
-                          <span className="text-[9px] font-black uppercase tracking-widest text-amber-200">Non Conforme</span>
-                        </div>
-                      </div>
-                    )) : (
-                      <div className="text-center py-10 text-white/40 font-black uppercase text-[10px] tracking-widest">
-                        Aucune NC à afficher
-                      </div>
-                    )}
-                  </div>
-
-                  {latestNCs.length > 0 && (
-                    <div className="mt-8 pt-6 border-t border-white/10">
-                      <p className="text-[9px] font-black uppercase tracking-widest opacity-60 leading-relaxed italic">
-                        Le score de performance est impacté à 90% par ces lignes NC.
-                      </p>
-                    </div>
-                  )}
-                </div>
+            <div className="pt-6 relative z-10">
+              <div className="flex justify-between items-center bg-white/5 px-5 py-3 rounded-xl border border-white/10">
+                <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Volume Analysé</span>
+                <span className="text-sm font-black uppercase tracking-tighter">{ranking.length} {lang === 'fr' ? 'Fournisseurs' : 'Fornitori'}</span>
               </div>
             </div>
           </div>
-        </>
-      )}
 
-      {/* MODAL ALERTE DATA (ORPHELINS RNC) */}
-      {showAlarmsModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 animate-in zoom-in-95 duration-300">
-            <div className="p-8 border-b border-slate-50 dark:border-slate-800 bg-rose-50/50 dark:bg-rose-900/20 flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="bg-rose-500 text-white p-3 rounded-2xl"><AlertTriangle size={24} /></div>
+          {/* Carte Dernières NC */}
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-xl relative overflow-hidden group min-h-[320px]">
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-3">
+                <div className="bg-rose-50 text-rose-500 p-2.5 rounded-xl border border-rose-100">
+                  <AlertTriangle size={20} />
+                </div>
                 <div>
-                  <h3 className="text-xl font-black text-rose-900 dark:text-rose-100 italic">Anomalies de Correspondance</h3>
-                  <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mt-1">Fournisseurs RNC absents du système</p>
+                  <h4 className="text-lg font-black text-slate-800 dark:text-white tracking-tight leading-none">{t.nc_points}</h4>
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1.5">{t.latest_nc_detected} <span className="text-rose-500 ml-1">({globalTotalNC} Total)</span></p>
                 </div>
               </div>
-              <button onClick={() => setShowAlarmsModal(false)} className="bg-white dark:bg-slate-800 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
-                <X size={20} />
+              <button
+                onClick={() => setShowOnlyNC(true)}
+                className="bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-indigo-600 transition-colors">
+                {lang === 'fr' ? 'Voir toutes' : 'Vedi tutte'}
               </button>
             </div>
-            <div className="p-8">
-              <p className="text-sm text-slate-500 font-medium mb-6 leading-relaxed">
-                Les fournisseurs suivants ont été trouvés dans le fichier <span className="font-black text-rose-600">extraction M06</span> mais leur nom ne correspond à aucune commande enregistrée. Veuillez corriger l'orthographe dans le fichier Excel source.
-              </p>
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {performanceAlerts?.orphanSuppliers?.map((s, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800/50 group">
-                    <span className="font-black text-slate-700 dark:text-slate-200 uppercase text-xs truncate max-w-[280px]">{s}</span>
-                    <span className="px-2 py-1 bg-amber-100 text-amber-600 rounded-lg text-[9px] font-black opacity-0 group-hover:opacity-100 transition-opacity uppercase">À CORRIGER</span>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-full">
+              {latestNCs.length > 0 ? latestNCs.map((nc, idx) => (
+                <div key={idx}
+                  onClick={() => handleSupplierSelection(nc.fournisseur)}
+                  className="bg-slate-50/50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 p-5 rounded-2xl border border-slate-100/50 dark:border-slate-700/50 cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 group">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded text-[8px] font-bold font-mono">#{nc.orderNum}</span>
+                    <span className="text-[9px] font-black font-mono text-slate-400">{moment(nc.dateRequest).format('DD/MM/YY')}</span>
                   </div>
-                ))}
-              </div>
-              <button
-                onClick={() => setShowAlarmsModal(false)}
-                className="w-full mt-8 h-14 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-black rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg"
-              >
-                OK, J'AI COMPRIS
-              </button>
+                  <p className="font-black text-xs mb-1 truncate text-slate-800 dark:text-slate-100 uppercase group-hover:text-indigo-600 transition-colors" title={nc.fournisseur}>
+                    {nc.fournisseur}
+                  </p>
+                  <p className="text-[9px] font-medium text-slate-400 truncate opacity-80" title={nc.article}>{nc.article}</p>
+                  <div className="flex items-center gap-1.5 mt-4">
+                    <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></div>
+                    <span className="text-[8px] font-black uppercase tracking-widest text-rose-500">{t.non_compliant}</span>
+                  </div>
+                </div>
+              )) : (
+                <div className="col-span-3 flex items-center justify-center py-10 opacity-40">
+                  <p className="font-black uppercase text-[10px] tracking-widest">{t.no_nc_to_display}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
-      )}
-    </div>
-  );
+
+        {/* 2. SECTION ANALYSE : Chart & Search */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Distribution Chart */}
+          <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-8 opacity-5"><Activity size={120} /></div>
+            <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+              <div>
+                <h4 className="font-black text-xl mb-1 dark:text-white uppercase tracking-tighter">{lang === 'fr' ? 'Distribution des Scores' : 'Distribuzione Punteggi'}</h4>
+                <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">{selectedMonth === 'all' ? t.all_periods : moment(selectedMonth, 'YYYY-MM').format('MMMM YYYY')}</p>
+              </div>
+              <div className="flex flex-wrap gap-6">
+                {[
+                  { l: '>90', c: '#10b981', count: ranking.filter(r => r.avgScore > 90).length },
+                  { l: '80-90', c: '#6366f1', count: ranking.filter(r => r.avgScore > 80 && r.avgScore <= 90).length },
+                  { l: '<80', c: '#f59e0b', count: ranking.filter(r => r.avgScore <= 80).length }
+                ].map((x, i) => (
+                  <div key={i} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="w-4 h-4 rounded-full shadow-sm" style={{ backgroundColor: x.c }}></div>
+                    <span className="text-sm font-black text-slate-700 dark:text-slate-300">{x.l}</span>
+                    <span className="text-sm font-black text-slate-400 ml-1">({x.count})</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="h-64 flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: lang === 'fr' ? 'Excellent' : 'Eccellente', value: ranking.filter(r => r.avgScore > 90).length, color: '#10b981' },
+                      { name: lang === 'fr' ? 'Bon' : 'Buono', value: ranking.filter(r => r.avgScore > 80 && r.avgScore <= 90).length, color: '#6366f1' },
+                      { name: lang === 'fr' ? 'À améliorer' : 'Da migliorare', value: ranking.filter(r => r.avgScore <= 80).length, color: '#f59e0b' }
+                    ].filter(d => d.value > 0)}
+                    cx="50%" cy="50%"
+                    innerRadius={50}
+                    outerRadius={85}
+                    paddingAngle={5}
+                    dataKey="value"
+                    labelLine={false}
+                    label={({ cx, cy, midAngle, innerRadius, outerRadius, value }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      return (
+                        <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central" className="font-black text-xs">
+                          {value}
+                        </text>
+                      );
+                    }}
+                  >
+                    {[
+                      { name: 'Excellent', color: '#10b981' },
+                      { name: 'Bon', color: '#6366f1' },
+                      { name: 'À améliorer', color: '#f59e0b' }
+                    ].filter(c => ranking.some(r => {
+                      if (c.name === 'Excellent') return r.avgScore > 90;
+                      if (c.name === 'Bon') return r.avgScore > 80 && r.avgScore <= 90;
+                      return r.avgScore <= 80;
+                    })).map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', fontWeight: 'bold' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Global Search Light Version */}
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="bg-indigo-50 dark:bg-indigo-900/30 p-2.5 rounded-xl text-indigo-600"><Search size={20} /></div>
+              <h4 className="text-lg font-black text-slate-800 dark:text-white uppercase tracking-tighter">{t.global_search_orders || 'Recherche Rapide'}</h4>
+            </div>
+            <div className="relative mb-6">
+              <input
+                type="text"
+                placeholder="Ordre, Article..."
+                value={globalSearchQuery}
+                onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                className="w-full h-12 bg-slate-50 dark:bg-slate-800 border-none rounded-xl px-5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-inner"
+              />
+              {searchingGlobal && <div className="absolute right-4 top-1/2 -translate-y-1/2 active-spin"><RefreshCw size={12} className="animate-spin text-indigo-500" /></div>}
+            </div>
+
+            <div className="max-h-48 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+              {globalSearchResults.length > 0 ? globalSearchResults.map((res, i) => (
+                <div key={i} onClick={() => handleSupplierSelection(res.fournisseur)}
+                  className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 rounded-xl cursor-pointer transition-colors group">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[10px] font-black truncate text-slate-700 dark:text-slate-300 group-hover:text-indigo-600">#{res.orderNum} · {res.fournisseur}</p>
+                    <p className="text-[8px] text-slate-400 font-mono truncate">{res.article}</p>
+                  </div>
+                  <ChevronRight size={14} className="text-slate-300 group-hover:text-indigo-400" />
+                </div>
+              )) : globalSearchQuery.length >= 2 && !searchingGlobal ? (
+                <p className="py-4 text-center text-[9px] font-black text-slate-400 uppercase tracking-widest">{t.no_results_search}</p>
+              ) : (
+                <div className="py-8 text-center opacity-20"><Package size={32} className="mx-auto" /><p className="text-[9px] font-black mt-2">Prêt pour recherche</p></div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 3. GRID OF CARDS : All Suppliers */}
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{lang === 'fr' ? 'Classement des Fournisseurs' : 'Classifica Fornitori'}</h4>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">{filteredRanking.length} {lang === 'fr' ? 'Unités analysées' : 'Unità analizzate'}</p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="bg-slate-50 dark:bg-slate-900 p-2 rounded-lg text-slate-400"><Filter size={16} /></div>
+              <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-[1.25rem]">
+                {[
+                  { id: 'all', label: lang === 'fr' ? 'Tous' : 'Tutti', count: ranking.length, bg: 'indigo' },
+                  { id: 'excellent', label: '>90', count: ranking.filter(r => r.avgScore > 90).length, bg: 'emerald' },
+                  { id: 'good', label: '80-90', count: ranking.filter(r => r.avgScore > 80 && r.avgScore <= 90).length, bg: 'indigo' },
+                  { id: 'improve', label: '<80', count: ranking.filter(r => r.avgScore <= 80).length, bg: 'amber' }
+                ].map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setFilterCategory(cat.id)}
+                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filterCategory === cat.id
+                      ? `bg-${cat.bg}-600 text-white shadow-lg shadow-${cat.bg}-600/30`
+                      : 'text-slate-500 hover:bg-white dark:hover:bg-slate-700'}`}
+                  >
+                    {cat.label} ({cat.count})
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button className="p-2 bg-indigo-600 text-white rounded-lg shadow-lg"><Layout size={20} /></button>
+              <button className="p-2 bg-white text-slate-400 rounded-lg border border-slate-100"><List size={20} /></button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {filteredRanking.map((row, i) => {
+              const isExcellent = row.avgScore > 90;
+              const isMid = row.avgScore > 80;
+              const colorClass = isExcellent ? 'emerald' : isMid ? 'indigo' : 'amber';
+
+              return (
+                <div key={i}
+                  onClick={() => handleSupplierSelection(row.supplier)}
+                  className="relative bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group cursor-pointer overflow-hidden">
+
+                  {/* Rank Circle */}
+                  <div className={`absolute -right-4 -top-4 w-16 h-16 bg-${colorClass}-500/5 dark:bg-${colorClass}-500/10 rounded-full flex items-center justify-center font-black text-3xl text-${colorClass}-500 opacity-20 group-hover:opacity-40 transition-opacity`}>
+                    {i + 1}
+                  </div>
+
+                  <div className="flex justify-between items-start mb-6">
+                    <div className={`w-10 h-10 rounded-xl bg-${colorClass}-50 dark:bg-${colorClass}-900/30 flex items-center justify-center text-${colorClass}-600 border border-${colorClass}-100 dark:border-${colorClass}-900/50 shadow-sm`}>
+                      <Users size={20} />
+                    </div>
+                    <div className="text-right">
+                      <span className={`px-2.5 py-1 rounded-lg font-black text-xl bg-${colorClass}-50 dark:bg-${colorClass}-900/50 text-${colorClass}-600 border border-${colorClass}-100 dark:border-${colorClass}-900/50 shadow-sm flex items-center gap-2`}>
+                        {row.avgScore}
+                        {row.trend !== 'stable' && (
+                          <span className={`flex items-center text-[10px] ${row.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                            {row.trend === 'up' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                            {row.diff > 0 ? `+${row.diff}` : row.diff}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h5 className="text-sm font-black text-slate-900 dark:text-white mb-4 line-clamp-2 min-h-[40px] uppercase leading-tight group-hover:text-indigo-600 transition-colors">
+                    {row.supplier}
+                  </h5>
+
+                  <div className="grid grid-cols-3 gap-2 border-t border-slate-50 dark:border-slate-800 pt-4">
+                    <div className="text-center">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">{t.volume_abbr || 'Vol'}</p>
+                      <p className="text-xs font-black text-slate-700 dark:text-slate-200">{row.totalLines}</p>
+                    </div>
+                    <div className="text-center border-x border-slate-50 dark:border-slate-800">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">NC</p>
+                      <p className={`text-xs font-black ${row.totalNC > 0 ? 'text-rose-500' : 'text-slate-300'}`}>{row.totalNC}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">OT %</p>
+                      <p className="text-xs font-black text-emerald-500">{row.totalLines > 0 ? Math.round((row.totalOT / row.totalLines) * 100) : 0}%</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                    <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest flex items-center gap-1">
+                      {t.view_details || 'Détails'} <ChevronRight size={12} />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+      </div>
+    )}
+
+    {/* MODAL ALERTE DATA (ORPHELINS RNC) */}
+    {showAlarmsModal && (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+        <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 animate-in zoom-in-95 duration-300">
+          <div className="p-8 border-b border-slate-50 dark:border-slate-800 bg-rose-50/50 dark:bg-rose-900/20 flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <div className="bg-rose-500 text-white p-3 rounded-2xl"><AlertTriangle size={24} /></div>
+              <div>
+                <h3 className="text-xl font-black text-rose-900 dark:text-rose-100 italic">Anomalies de Correspondance</h3>
+                <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mt-1">Fournisseurs RNC absents du système</p>
+              </div>
+            </div>
+            <button onClick={() => setShowAlarmsModal(false)} className="bg-white dark:bg-slate-800 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="p-8">
+            <p className="text-sm text-slate-500 font-medium mb-6 leading-relaxed">
+              Les fournisseurs suivants ont été trouvés dans le fichier <span className="font-black text-rose-600">extraction M06</span> mais leur nom ne correspond à aucune commande enregistrée. Veuillez corriger l'orthographe dans le fichier Excel source.
+            </p>
+            <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+              {performanceAlerts?.orphanSuppliers?.map((s, i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800/50 group">
+                  <span className="font-black text-slate-700 dark:text-slate-200 uppercase text-xs truncate max-w-[280px]">{s}</span>
+                  <span className="px-2 py-1 bg-amber-100 text-amber-600 rounded-lg text-[9px] font-black opacity-0 group-hover:opacity-100 transition-opacity uppercase">À CORRIGER</span>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => setShowAlarmsModal(false)}
+              className="w-full mt-8 h-14 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-black rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg"
+            >
+              OK, J'AI COMPRIS
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+);
 };
 
 
@@ -2068,6 +2336,19 @@ export default function App() {
   const [suppliers, setSuppliers] = useState([]);
   const [items, setItems] = useState([]);
   const [error, setError] = useState(null);
+  const [latestNCs, setLatestNCs] = useState([]);
+  const [allRNCs, setAllRNCs] = useState([]);
+
+  const fetchNCs = async () => {
+    try {
+      const [res, resAll] = await Promise.all([
+        axios.get(`${API_URL}/latest-ncs`),
+        axios.get(`${API_URL}/all-rnc`)
+      ]);
+      setLatestNCs(res.data);
+      setAllRNCs(resAll.data);
+    } catch (err) { console.error(err); }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -2087,6 +2368,7 @@ export default function App() {
       }
     };
     fetchData();
+    fetchNCs();
   }, []);
 
   return (
@@ -2109,7 +2391,8 @@ export default function App() {
           {activeTab === 'confirmations' && <ConfirmationControl lang={lang} />}
           {activeTab === 'delays' && <DelaysAnalysis suppliers={suppliers} lang={lang} />}
           {activeTab === 'items' && <ItemsAnalysis items={items} lang={lang} />}
-          {activeTab === 'performance' && <SupplierPerformance lang={lang} setActiveTab={setActiveTab} setSelectedSupplier={setSelectedSupplier} />}
+          {activeTab === 'performance' && <SupplierPerformance lang={lang} setActiveTab={setActiveTab} setSelectedSupplier={setSelectedSupplier} latestNCs={latestNCs} setLatestNCs={setLatestNCs} allRNCs={allRNCs} setAllRNCs={setAllRNCs} />}
+          {activeTab === 'rnc_registry' && <RNCRegistry lang={lang} allRNCs={allRNCs} />}
         </div>
         <footer className="mt-20 py-10 border-t border-slate-100 dark:border-slate-800 text-center">
           <p className="text-sm font-bold text-slate-400 uppercase tracking-widest italic">
